@@ -40,10 +40,10 @@ Abra também o console e a aba de rede:
 
 Quando a mudança mexer em cálculo energético, ração, formulário de dieta, avaliação ou ECC, confira também os casos de `casos-literatura.md`, nesta pasta. Eles vêm de exemplos resolvidos da literatura usada na monografia (NRC/Carciofi, Ogoshi, FEDIAF, ABINPET, Guimarães e Tudury, WSAVA e outras), cada um com fonte, página, entrada e valor esperado.
 
-- Rode os casos do tipo de dieta que mudou, mais um caso de ração. Tolerância de 1 %, porque as fontes arredondam.
+- Rode os casos do tipo de dieta que mudou, mais um caso de ração. Tolerância de 1 % (ou o arredondamento da fonte, quando ela arredonda para dezenas), porque as fontes arredondam.
 - Os casos de cálculo já rodam no `make test` (`CasosLiteraturaTests` e `RacaoLiteraturaTests`). No navegador, confira que a tela mostra o mesmo valor, a fórmula certa e os limites do formulário.
-- Se um caso que batia passar a divergir, pare e mostre ao usuário: a fonte é o gabarito. Os casos que já divergem estão em "Divergências: decisões", com a decisão de cada um e as pendências; não mude o sistema por um deles fora do que foi decidido.
-- Ao ler uma fonte nova ou mudar uma fórmula, atualize `casos-literatura.md` e o arquivo do grupo em `literatura/`.
+- Se um caso concordante passar a divergir, pare e mostre ao usuário: a fonte é o gabarito. Os casos que já divergem estão em "Divergências: decisões", com a decisão de cada um e as pendências; não mude o sistema por um deles fora do que foi decidido.
+- Ao ler uma fonte nova ou mudar uma fórmula, atualize `casos-literatura.md`: é o arquivo único dos casos (tabela única com a situação de hoje, roteiro na tela, decisões, fontes e os detalhes de cada caso). A monografia guarda o subconjunto com fonte no `tese.bib` em `PFC-2/.claude/validacao-casos.md`; avise o usuário quando um caso mudar de situação.
 
 ## 4. Entrega
 

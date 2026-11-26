@@ -48,7 +48,7 @@ gráfico fora da tela e testes) e a backend registra a rota
 clinica/identificacao e que relatório em PDF ou Excel é gerado no
 frontend.
 ```
-5. Depois, a seção 8 (monografia) com a skill `escrita-monografia`, refazendo as contagens de testes no fim.
+5. ~~Seção 8 (monografia)~~ feita em 26/11/2026 (ver "8.4 Feito"). **Plano concluído.**
 
 Achados fora do escopo (não mexidos): na tela, K e potência da fórmula aparecem com ponto (`0.75`); rótulo do ECC 8 do cão diverge ("Obesidade grave" no backend, "Obesidade" no frontend); `GraficoEvolucaoPeso.jsx` está todo comentado.
 
@@ -279,7 +279,7 @@ Nenhuma dependência nova no backend.
 - Nenhum `clinicaId` enviado pelo frontend; nenhum token ou CPF no arquivo.
 - Skills atualizadas, se você aprovar o padrão novo: `frontend` (seção "exportação de arquivos": pasta `exportacao/`, import dinâmico, `baixarArquivo`) e `backend` (rota `clinica/identificacao`).
 
-## 8. Impacto na monografia (revisto em 26/11/2026; executar com a skill `escrita-monografia`, nada foi editado)
+## 8. Impacto na monografia (feito em 26/11/2026; ver 8.4)
 
 ### 8.1 Situação
 
@@ -334,6 +334,13 @@ Atenção: a conta "68 de 71" supõe que a exportação seja **dois** RFs, como 
 11. **Resumo e abstract**: o resumo lista as funções, como "previsão de peso por semana" e o "acompanhamento do animal ao longo do tempo". Acrescentar ali uma frase curta: "Os dados do paciente e da dieta podem ser exportados em PDF e em planilha." Fazer o mesmo no abstract.
 12. **Cap. 4, síntese** (l. 12): opcional, citar a exportação junto das funcionalidades.
 13. **Compilar** (local e Overleaf), conferir 0 erros, 0 `Overfull` e 0 citações indefinidas, e atualizar `PFC-2/.claude/estado.md`.
+
+### 8.4 Feito (26/11/2026)
+
+- Documento de requisitos v1.4 no Google Docs: os dois RFs são o **RF59** "Exportar dados do paciente" (categoria Avaliação) e o **RF68** "Exportar prescrição dietética" (categoria Dieta), em PDF e Excel, com o Técnico; marcados como implementados. Total de 71, com 68 implementados.
+- Testes medidos no commit `c1b7d72`: 469 métodos / 590 casos (13 grupos) e 376 testes / 34 arquivos, 0 falhas.
+- Monografia: Caps. 2, 3 e 4, resumo, abstract e três entradas no `tese.bib`; duas figuras novas em `fig/exportacao/` (menu e os PDFs do Odin). A linha "Exportação de dados" do Cap. 1 não entrou (Vetsmart, NutroVET, Balance It e PremieRvet sem informação clara nas páginas oficiais). Compilação local e no Overleaf limpa, 78 páginas. Detalhes em `PFC-2/.claude/estado.md`.
+- O Excel do Odin não entrou como figura.
 
 ### 8.3 O que **não** muda
 
