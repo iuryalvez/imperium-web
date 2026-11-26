@@ -14,6 +14,7 @@ namespace backend.Domain.GestaoClinica.Interfaces
         Task<List<OpcaoDto>> ListarOpcoesAsync(string? busca);
         Task<GetClinicaDto?> GetByIdAsync(int clinicaId);
         Task<ServiceResult> GetClinicaDashboardAsync(int clinicaId);
+        Task<ServiceResult> ObterIdentificacaoAsync(int clinicaId);
         Task<ServiceResult> CreateAsync(CadastrarClinicaDto dto);
         Task<ServiceResult> UpdateClinicaAsync(EditarClinicaAdminDto dto);
         Task<ServiceResult> UpdateOwnClinicAsync(int clinicaId, EditarClinicaDto dto);

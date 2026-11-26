@@ -55,6 +55,21 @@ namespace backend.Domain.GestaoClinica.Services
             return new ServiceResult { Succeeded = true, Data = dashboardData };
         }
 
+        /// <summary>
+        /// Identificação e contato da clínica do token, para o cabeçalho dos arquivos exportados.
+        /// </summary>
+        public async Task<ServiceResult> ObterIdentificacaoAsync(int clinicaId)
+        {
+            var clinica = await _clinicaRepository.GetByIdNoTrackingAsync(clinicaId);
+
+            if (clinica == null)
+            {
+                return ServiceResult.NaoEncontrado("Clínica não encontrada.");
+            }
+
+            return new ServiceResult { Succeeded = true, Data = ClinicaMapper.ParaIdentificacao(clinica) };
+        }
+
         public async Task<ServiceResult> CreateAsync(CadastrarClinicaDto dto)
         {
             var clinica = ClinicaMapper.ParaEntidade(dto);

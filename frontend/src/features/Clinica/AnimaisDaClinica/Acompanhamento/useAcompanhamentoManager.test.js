@@ -28,6 +28,11 @@ jest.mock("../../../../api/clinica/animaisDaClinicaAPI", () => ({
   animaisDaClinicaAPI: { editar: jest.fn() },
 }));
 
+// A exportação usa o AuthContext (axios) e é testada no próprio arquivo de testes
+jest.mock("./exportacao/useExportacao", () => ({
+  useExportacao: () => ({ exportando: null, exportarAnimal: jest.fn(), exportarDieta: jest.fn() }),
+}));
+
 jest.mock("antd", () => ({
   ...jest.requireActual("antd"),
   message: { success: jest.fn(), error: jest.fn() },

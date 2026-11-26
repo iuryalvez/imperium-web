@@ -5,6 +5,7 @@ import { avaliacoesDaClinicaAPI } from "../../../../api/clinica/avaliacoesDaClin
 import { consultasDaClinicaAPI } from "../../../../api/clinica/consultasDaClinicaAPI";
 import { animaisDaClinicaAPI } from "../../../../api/clinica/animaisDaClinicaAPI";
 import { message } from "antd";
+import { useExportacao } from "./exportacao/useExportacao";
 
 const formatError = (error, defaultMessage) => {
   if (error?.errors?.length) return `${error.message}: ${error.errors.join(", ")}`;
@@ -15,6 +16,9 @@ export const useAcompanhamentoManager = () => {
   const { acompanhamentoId } = useParams();
   const [historico, setHistorico] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // Exportação do animal e das dietas (PDF e Excel), a partir do histórico carregado
+  const { exportando, exportarAnimal, exportarDieta } = useExportacao(historico);
 
   // Estado para Avaliações
   const [isAvaliacaoModalOpen, setIsAvaliacaoModalOpen] = useState(false);
@@ -331,6 +335,9 @@ export const useAcompanhamentoManager = () => {
   return {
     historico,
     loading,
+    exportando,
+    exportarAnimal,
+    exportarDieta,
     isModalCriarDietaOpen,
     isModalVisualizarDietaOpen,
     isModalEditarDietaOpen,

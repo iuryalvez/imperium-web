@@ -60,7 +60,7 @@ A requisição passa por `Controller`, depois `I<Entidade>Service`, depois `I<En
 - Ação de negócio que não é CRUD nem ativo/inativo usa `PUT <entidades>/{id}/<acao>` com um DTO próprio no corpo quando precisar (exemplo vivo: `PUT consultas/{id}/cancelar` com `CancelarConsultaDto { Motivo? }` e `PUT consultas/{id}/reabrir`). As regras ficam no service, que responde `ServiceResult`.
 - Quando a mesma entidade tem visão da clínica e do admin, use dois controllers no mesmo domínio: `<Entidade>Controller` em `api/clinica/<entidades>` e `<Entidade>SistemaController` em `api/sistema/<entidades>`. Nunca sirva tela de clínica por rota `sistema/` nem o contrário. Exemplo vivo: `RacaController` e `RacaSistemaController`.
 - Autorização é feita com as policies de `Program.cs` (perfis entre parênteses):
-  - `VisualizaTudo` (GESTOR, VETERINARIO, SECRETARIO, TECNICO): leitura de animais, raças, rações, acompanhamento, `tutores/opcoes` e Meu Painel.
+  - `VisualizaTudo` (GESTOR, VETERINARIO, SECRETARIO, TECNICO): leitura de animais, raças, rações, acompanhamento, `tutores/opcoes`, Meu Painel e `clinica/identificacao` (nome e contato da clínica do token, para o cabeçalho dos arquivos exportados; sem id, status nem logo).
   - `VisualizaAtendimento` (GESTOR, VETERINARIO, SECRETARIO): leitura de tutores, consultas e avaliações.
   - `GerenciaClinica` (GESTOR): dashboard, dados e usuários da clínica.
   - `GerenciaAnimais` (GESTOR, VETERINARIO, TECNICO): escrita de animais e raças.
@@ -182,7 +182,9 @@ Use Raça (`RacaController`, `RacaSistemaController`, `RacaService`, `RacaReposi
 
 ## 6. Quando não houver exemplo no projeto
 
-Se a tarefa pede algo que o projeto ainda não faz (upload de arquivo, envio agendado, relatório em PDF, cache etc.):
+Relatório em PDF ou Excel já tem padrão: é gerado no frontend, com os dados que a tela já recebe (skill `frontend`, seção 9.1). O backend só entra se faltar dado, com uma rota de leitura no padrão de `clinica/identificacao`.
+
+Se a tarefa pede algo que o projeto ainda não faz (upload de arquivo, envio agendado, cache etc.):
 
 - Siga a prática de mercado da stack (.NET 10, EF Core, ASP.NET Core) e a documentação oficial.
 - Mantenha a estrutura do projeto: Controller fino, Service com as regras, Repository com o acesso a dados, `ServiceResult` e as regras de tenant (`clinicaId` do token, filtro por `ClinicaId`).

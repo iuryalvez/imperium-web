@@ -14,6 +14,7 @@ import ListaConsultasCards from "./components/ListaConsultasCards";
 import FormularioDieta from "./components/Dieta/FormularioDieta";
 import DetalhesDieta from "./components/Dieta/DetalhesDieta";
 import FichaGeralAnimal from "./components/FichaGeralAnimal";
+import BotaoExportar from "./exportacao/BotaoExportar";
 import ModalPadrao from "../../../../components/modal/ModalPadrao";
 import PaginaPadrao from "../../../../components/layout/PaginaPadrao";
 import FormularioAvaliacao from "./components/Avaliacao/FormularioAvaliacao";
@@ -24,6 +25,9 @@ const Acompanhamento = () => {
   const {
     historico,
     loading,
+    exportando,
+    exportarAnimal,
+    exportarDieta,
     isModalCriarDietaOpen,
     isModalVisualizarDietaOpen,
     isModalEditarDietaOpen,
@@ -105,6 +109,14 @@ const Acompanhamento = () => {
       preencher={false}
       trilha={[{ titulo: "Animais", para: "/clinica/animais" }]}
       titulo={`Acompanhamento de ${historico.nome || "animal"}`}
+      acoes={
+        // Todos os perfis que veem o acompanhamento exportam o que já veem (VisualizaTudo)
+        <BotaoExportar
+          rotulo="Exportar dados do paciente"
+          onExportar={exportarAnimal}
+          carregando={!!exportando?.startsWith("animal-")}
+        />
+      }
     >
       {/* >= xl: ficha numa coluna lateral fixa (resumo sempre à vista) e consultas na principal.
           Abaixo de xl: uma coluna só, ficha em cima (com a sidebar expandida, em lg não cabem os botões da dieta). */}
@@ -324,7 +336,16 @@ const Acompanhamento = () => {
         icon={<ProfileOutlined />}
         tamanho="lg"
       >
-        {dietaParaVisualizar && <DetalhesDieta dieta={dietaParaVisualizar} isGato={isGato} onRegistrarPeso={pode("gerenciaAcompanhamento") ? handleRegistrarPeso : undefined} onRemoverPeso={pode("gerenciaAcompanhamento") ? handleRemoverPeso : undefined} />}
+        {dietaParaVisualizar && (
+          <DetalhesDieta
+            dieta={dietaParaVisualizar}
+            isGato={isGato}
+            onRegistrarPeso={pode("gerenciaAcompanhamento") ? handleRegistrarPeso : undefined}
+            onRemoverPeso={pode("gerenciaAcompanhamento") ? handleRemoverPeso : undefined}
+            onExportar={(formato) => exportarDieta(formato, dietaParaVisualizar)}
+            exportando={!!exportando?.startsWith(`dieta-${dietaParaVisualizar.id}-`)}
+          />
+        )}
       </ModalPadrao>
     </PaginaPadrao>
   );

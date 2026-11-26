@@ -7,7 +7,7 @@ description: Use sempre que for criar, alterar, revisar ou refatorar o frontend 
 
 Antes de começar, leia a skill `contexto` (o que é o sistema e o que nunca pode quebrar).
 
-Stack: React 18 (Create React App), Ant Design 5, Tailwind 3, axios, dayjs, react-router-dom 6, recharts e react-imask.
+Stack: React 18 (Create React App), Ant Design 5, Tailwind 3, axios, dayjs, react-router-dom 6, recharts e react-imask. Para exportar arquivos: jsPDF 4 + jspdf-autotable 5 (PDF) e ExcelJS 4 (xlsx), todas MIT (seção 9.1).
 A raiz é `imperium-web/frontend/src/`.
 
 As pastas de `src/` são:
@@ -216,6 +216,24 @@ Um helper novo vai para o arquivo do tipo certo, com nome em português no padr�
 - Catálogo do sistema (raças e rações): na clínica, item do sistema mostra tag "Sistema"; editar cria cópia da clínica; em vez de excluir ou desativar, a clínica pode "Ocultar para esta clínica". No Sistema, a tela tem o botão "Cópias das clínicas", que troca a lista para os itens próprios das clínicas, com coluna Clínica.
 - Todas as listas seguem o contrato paginado, exceto Usuários do Sistema (pendente).
 
+## 9.1 Exportação de arquivos (PDF e Excel)
+
+O arquivo é gerado no navegador, a partir dos dados que a tela já recebeu do backend. Assim ele herda o isolamento entre clínicas e o filtro por perfil (o TECNICO recebe o tutor só pelo nome), sem rota nova. Exemplo vivo: `features/Clinica/AnimaisDaClinica/Acompanhamento/exportacao/` (dados do paciente e da dieta).
+
+- Pasta `exportacao/` dentro da feature, com:
+  - `montarExportacao<X>.js`: função pura que transforma o DTO em `{ titulo, campos, tabelas, grafico }`. Os valores vão "crus", com o tipo ao lado (`{ valor, tipo: "numero" | "data" | "texto", casas, sufixo }`; tabela `{ colunas: [{ titulo, chave, tipo, casas }], linhas }`), para o PDF escrever em pt-BR e o Excel gravar número e data de verdade. Seção ou coluna sem dado é omitida.
+  - `formatacaoExportacao.js`: números e datas pt-BR, nome do arquivo (`tipo_nome[_complemento]_AAAA-MM-DD.ext`, sem acentos), cabeçalho da clínica (`montarCabecalho`) e o aviso LGPD do rodapé.
+  - `gerarPdf.js` e `gerarExcel.js`: `montar...` devolve o documento (testável) e `gerar...` devolve o Blob.
+  - `useExportacao.js`: o hook que junta cabeçalho, conteúdo, gráfico e download, composto no Manager da tela (o teste do Manager mocka esse hook).
+  - `BotaoExportar.jsx`: `Dropdown` com PDF e Excel; abaixo de `md`, só o ícone.
+- As bibliotecas entram só com `await import("jspdf")`, `import("jspdf-autotable")` e `import("exceljs")`, para ficarem fora do `main` (cerca de 1,3 MB juntas). Nunca as importe de forma estática.
+- PDF: A4 retrato, cores de `theme/colors.js`, fonte padrão (Helvetica). Passe o texto por `paraWinAnsi`, porque a fonte não tem `−`, `≈`, `≥` e `→`. Imagens sempre com compressão `"FAST"` no `addImage`: sem ela o arquivo passa de 4 MB. Cabeçalho com logo, clínica, título e "Gerado em … por …"; rodapé com o aviso LGPD e "Página X de Y".
+- Excel: uma aba por bloco, com cabeçalho congelado e filtro. Número vai como número (com `numFmt`) e data como data em meia-noite UTC (`paraDataExcel`); se não, a célula ganha 03:00 do fuso. Arredonde as contas antes de gravar.
+- Gráfico do arquivo: `GraficoExportacao.jsx` desenha um Recharts de tamanho fixo e sem animação fora da tela (`createRoot`) e o converte em PNG (`svgParaPng`). A legenda vai dentro do SVG, porque a `<Legend>` do Recharts é HTML e não entra na imagem. Fixe a `font-family` no SVG, senão o texto sai serifado. Gráfico com menos de 2 pontos não entra.
+- O cabeçalho usa `GET api/clinica/identificacao` (todos os perfis). Se ele falhar, o arquivo sai com o `nomeClinica` do `AuthContext`; contato vazio é omitido.
+- Testes: montadores e formatação como unitários; geração real do xlsx e do PDF num teste com `/** @jest-environment node */`, sem mock das bibliotecas, relendo o arquivo com o ExcelJS (no texto do PDF os parênteses vêm escapados: `\(`); hook com tudo mockado; dados fictícios em `exportacao/__fixtures__/`.
+- No teste visual, o painel do navegador embutido não grava o download em pasta visível. Para abrir o arquivo, leia o Blob na página.
+
 ## 10. Registrar a tela
 
 - Em `App.js`, importe a página e adicione a `<Route>` no bloco de guarda certo (seção 1).
@@ -250,7 +268,7 @@ Modelo vivo: `features/Clinica/AnimaisDaClinica` e `features/Sistema/RacasDoSist
 
 ## 13. Quando não houver exemplo no projeto
 
-Se a tarefa pede algo que o projeto ainda não faz (gráfico novo, upload, impressão, drag and drop etc.):
+Se a tarefa pede algo que o projeto ainda não faz (upload, drag and drop etc.; para PDF e Excel, siga a seção 9.1):
 
 - Siga a prática de mercado da stack (React 18, Ant Design 5, Tailwind) e a documentação oficial, preferindo componentes do antd a bibliotecas novas.
 - Mantenha a estrutura: página só com layout, lógica no Manager, chamadas em `api/` com rotas em `Endpoints.js`, cores do tema e nenhum `clinicaId` enviado.

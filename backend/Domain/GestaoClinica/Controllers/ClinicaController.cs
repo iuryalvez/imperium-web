@@ -93,6 +93,28 @@ namespace backend.Domain.GestaoClinica.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Identificação e contato da clínica do token, para o cabeçalho das exportações (PDF e Excel).
+        /// Liberado a todos os perfis da clínica; não aceita id: a clínica vem sempre do token.
+        /// </summary>
+        [HttpGet("clinica/identificacao")]
+        [Authorize(Policy = "VisualizaTudo")]
+        [ProducesResponseType(typeof(ServiceResult), 200)]
+        [ProducesResponseType(typeof(ServiceResult), 404)]
+        public async Task<IActionResult> GetIdentificacao()
+        {
+            var clinicaId = User.GetClaimValue<int>("clinicaId");
+            if (clinicaId <= 0)
+            {
+                return Forbid();
+            }
+
+            var result = await _clinicaService.ObterIdentificacaoAsync(clinicaId);
+            if (!result.Succeeded) return this.Falha(result);
+
+            return Ok(result);
+        }
+
         [HttpPut("clinica/editar")]
         [Authorize(Policy = "GerenciaClinica")]
         public async Task<IActionResult> UpdateOwnClinica([FromBody] EditarClinicaDto dto)

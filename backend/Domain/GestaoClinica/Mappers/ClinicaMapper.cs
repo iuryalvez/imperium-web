@@ -14,6 +14,10 @@ namespace backend.Domain.GestaoClinica.Mappers
         [MapperRequiredMapping(RequiredMappingStrategy.Target)]
         public static partial GetClinicaDto ParaDto(Clinica clinica);
 
+        /// <summary>Identificação e contato da clínica para o cabeçalho das exportações.</summary>
+        [MapperRequiredMapping(RequiredMappingStrategy.Target)]
+        public static partial GetClinicaIdentificacaoDto ParaIdentificacao(Clinica clinica);
+
         [MapperRequiredMapping(RequiredMappingStrategy.Source)]
         public static partial Clinica ParaEntidade(CadastrarClinicaDto dto);
 

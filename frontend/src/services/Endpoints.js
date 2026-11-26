@@ -63,6 +63,7 @@ const endpoints = {
     editar: `${API_BASE_URL}/clinica/editar`,
     check: `${API_BASE_URL}/clinica/dashboard`, // Nova rota GET do dashboard
     meuPainel: `${API_BASE_URL}/clinica/meu-painel`, // Meu Painel do usuário logado (todos os perfis)
+    identificacao: `${API_BASE_URL}/clinica/identificacao`, // nome e contato da clínica para o cabeçalho das exportações (todos os perfis)
     acompanhamento: {
       getHistoricoCompleto: (acompanhamentoId) =>
         `${API_BASE_URL}/clinica/acompanhamentos/${acompanhamentoId}/historico-completo`,

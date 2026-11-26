@@ -16,6 +16,10 @@ namespace backend.Domain.GestaoClinica.Repository
 
         public async Task<Clinica?> GetByIdAsync(int clinicaId) => await _context.Clinicas.FindAsync(clinicaId);
 
+        /// <summary>Leitura sem rastreamento, para respostas que não alteram a clínica.</summary>
+        public async Task<Clinica?> GetByIdNoTrackingAsync(int clinicaId) =>
+            await _context.Clinicas.AsNoTracking().FirstOrDefaultAsync(c => c.Id == clinicaId);
+
         public async Task<Clinica?> GetByIdWithDetailsAsync(int clinicaId)
         {
             return await _context.Clinicas

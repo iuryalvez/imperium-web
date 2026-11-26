@@ -111,6 +111,138 @@ namespace backend.Tests.Clinicas
 
         #endregion
 
+        #region Identificação (cabeçalho das exportações)
+
+        private const string RotaIdentificacao = "/api/clinica/identificacao";
+
+        [Theory]
+        [InlineData(Perfis.Gestor)]
+        [InlineData(Perfis.Veterinario)]
+        [InlineData(Perfis.Secretario)]
+        [InlineData(Perfis.Tecnico)]
+        public async Task Identificacao_CadaPerfilDaClinica_RetornaDadosDaPropriaClinica(string perfil)
+        {
+            var clinica = await _cenario.CriarClinicaAsync("Ident");
+            var gestor = await _cenario.ClienteAsync(clinica, Perfis.Gestor);
+            var cnpj = NovoCnpj();
+            await gestor.PutAsJsonAsync("/api/clinica/editar", new
+            {
+                nomeClinica = clinica.Nome, nomeFantasia = "Vet Fictícia", cnpj, telefone = "62933334444",
+                whatsapp = "62999998888", email = "contato@vetficticia.test", instagram = "@vetficticia",
+                cep = "74000000", logradouro = "Rua Fictícia, 10", complemento = "Sala 2", bairro = "Centro",
+                cidade = "Goiânia", uf = "GO"
+            });
+            var cliente = await _cenario.ClienteAsync(clinica, perfil);
+
+            var resposta = await cliente.GetAsync(RotaIdentificacao);
+
+            Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+            var ident = (await LerAsync<ResultadoComDados<GetClinicaIdentificacaoDto>>(resposta)).Data;
+            Assert.Equal(clinica.Nome, ident.NomeClinica);
+            Assert.Equal("Vet Fictícia", ident.NomeFantasia);
+            Assert.Equal(cnpj, ident.Cnpj);
+            Assert.Equal("62933334444", ident.Telefone);
+            Assert.Equal("62999998888", ident.Whatsapp);
+            Assert.Equal("contato@vetficticia.test", ident.Email);
+            Assert.Equal("@vetficticia", ident.Instagram);
+            Assert.Equal("74000000", ident.Cep);
+            Assert.Equal("Rua Fictícia, 10", ident.Logradouro);
+            Assert.Equal("Sala 2", ident.Complemento);
+            Assert.Equal("Centro", ident.Bairro);
+            Assert.Equal("Goiânia", ident.Cidade);
+            Assert.Equal("GO", ident.Uf);
+        }
+
+        [Fact]
+        public async Task Identificacao_DuasClinicas_CadaUmaVeSoAPropria()
+        {
+            var clinicaA = await _cenario.CriarClinicaAsync("IdentA");
+            var clinicaB = await _cenario.CriarClinicaAsync("IdentB");
+            var gestorA = await _cenario.ClienteAsync(clinicaA, Perfis.Gestor);
+            var gestorB = await _cenario.ClienteAsync(clinicaB, Perfis.Gestor);
+            await gestorA.PutAsJsonAsync("/api/clinica/editar", new { nomeClinica = clinicaA.Nome, telefone = "62911111111" });
+            await gestorB.PutAsJsonAsync("/api/clinica/editar", new { nomeClinica = clinicaB.Nome, telefone = "62922222222" });
+            var tecnicoA = await _cenario.ClienteAsync(clinicaA, Perfis.Tecnico);
+
+            // A rota não recebe id; um id de outra clínica na query é ignorado
+            var resposta = await tecnicoA.GetAsync($"{RotaIdentificacao}?clinicaId={clinicaB.Id}");
+
+            Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+            var ident = (await LerAsync<ResultadoComDados<GetClinicaIdentificacaoDto>>(resposta)).Data;
+            Assert.Equal(clinicaA.Nome, ident.NomeClinica);
+            Assert.Equal("62911111111", ident.Telefone);
+        }
+
+        [Fact]
+        public async Task Identificacao_NaoExpoeCamposInternos()
+        {
+            var clinica = await _cenario.CriarClinicaAsync("IdentCampos");
+            var tecnico = await _cenario.ClienteAsync(clinica, Perfis.Tecnico);
+
+            var json = await (await tecnico.GetAsync(RotaIdentificacao)).Content.ReadAsStringAsync();
+
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            var data = doc.RootElement.GetProperty("data");
+            foreach (var campo in new[] { "id", "isAtiva", "logoUrl", "dataCadastro", "estado" })
+            {
+                Assert.False(data.TryGetProperty(campo, out _), $"O campo '{campo}' não deveria aparecer.");
+            }
+        }
+
+        [Fact]
+        public async Task Identificacao_AdminSimulando_RetornaClinicaSimulada()
+        {
+            var clinica = await _cenario.CriarClinicaAsync("IdentSimulada");
+            var admin = await _cenario.ClienteAdminSimulandoAsync(clinica, Perfis.Secretario);
+
+            var resposta = await admin.GetAsync(RotaIdentificacao);
+
+            Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+            Assert.Equal(clinica.Nome, (await LerAsync<ResultadoComDados<GetClinicaIdentificacaoDto>>(resposta)).Data.NomeClinica);
+        }
+
+        [Fact]
+        public async Task Identificacao_AdminNoSistemaSemPerfil_RetornaForbidden()
+        {
+            var admin = await _cenario.ClienteAdminSistemaAsync();
+
+            Assert.Equal(HttpStatusCode.Forbidden, (await admin.GetAsync(RotaIdentificacao)).StatusCode);
+        }
+
+        [Fact]
+        public async Task Identificacao_SemCookie_RetornaUnauthorized()
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await _cenario.ClienteAnonimo().GetAsync(RotaIdentificacao)).StatusCode);
+        }
+
+        [Fact]
+        public async Task Identificacao_VinculoDesativado_RetornaUnauthorized()
+        {
+            var clinica = await _cenario.CriarClinicaAsync("IdentInativo");
+            var gestor = await _cenario.ClienteAsync(clinica, Perfis.Gestor);
+            var outro = await _cenario.UsuarioDaClinicaAsync(clinica, Perfis.Veterinario);
+            Assert.Equal(HttpStatusCode.OK, (await outro.Cliente.GetAsync(RotaIdentificacao)).StatusCode);
+
+            await gestor.PutAsJsonAsync($"/api/clinica/vinculos/{outro.VinculoId}/status", new { activate = false });
+
+            // O vínculo inativo derruba o token já emitido
+            Assert.Equal(HttpStatusCode.Unauthorized, (await outro.Cliente.GetAsync(RotaIdentificacao)).StatusCode);
+        }
+
+        /// <summary>CNPJ fictício com dígitos verificadores válidos e raiz aleatória (o CNPJ é único entre clínicas).</summary>
+        private static string NovoCnpj()
+        {
+            var digitos = new List<int>();
+            for (var i = 0; i < 8; i++) digitos.Add(Random.Shared.Next(10));
+            digitos.AddRange(new[] { 0, 0, 0, 1 });
+            int Dv(int[] pesos) { var r = digitos.Select((d, i) => d * pesos[i]).Sum() % 11; return r < 2 ? 0 : 11 - r; }
+            digitos.Add(Dv(new[] { 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2 }));
+            digitos.Add(Dv(new[] { 6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2 }));
+            return string.Concat(digitos);
+        }
+
+        #endregion
+
         #region Dados da própria clínica
 
         [Fact]

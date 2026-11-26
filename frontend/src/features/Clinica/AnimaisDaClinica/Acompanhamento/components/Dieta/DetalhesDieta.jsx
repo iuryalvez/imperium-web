@@ -31,6 +31,7 @@ import ModalPadrao from "../../../../../../components/modal/ModalPadrao";
 import { colors } from "../../../../../../theme/colors";
 import FormulaPreview from "./components/FormulaPreview";
 import GraficoPesoSemana from "./components/GraficoPesoSemana";
+import BotaoExportar from "../../exportacao/BotaoExportar";
 
 const { Text } = Typography;
 
@@ -89,7 +90,7 @@ const conteudoTodasFormulas = (
   </div>
 );
 
-const DetalhesDieta = ({ dieta, isGato, onRegistrarPeso, onRemoverPeso }) => {
+const DetalhesDieta = ({ dieta, isGato, onRegistrarPeso, onRemoverPeso, onExportar, exportando = false }) => {
   const [isPesoModalVisible, setIsPesoModalVisible] = useState(false);
   const [salvandoPeso, setSalvandoPeso] = useState(false);
   const [formPeso] = Form.useForm();
@@ -224,6 +225,12 @@ const DetalhesDieta = ({ dieta, isGato, onRegistrarPeso, onRemoverPeso }) => {
 
   return (
     <div>
+      {/* Exportação da dieta (PDF com orientação ao tutor e anexo técnico, ou Excel) */}
+      {onExportar && (
+        <div className="flex justify-end mb-2">
+          <BotaoExportar rotulo="Exportar dados da dieta" onExportar={onExportar} carregando={exportando} tamanho="small" />
+        </div>
+      )}
 
       {/* 1. Resultados Principais em Destaque */}
       <Row gutter={[16, 16]}>

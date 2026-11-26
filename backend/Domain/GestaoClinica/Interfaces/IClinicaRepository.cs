@@ -8,6 +8,7 @@ namespace backend.Domain.GestaoClinica.Interfaces
     public interface IClinicaRepository
     {
         Task<Clinica?> GetByIdAsync(int clinicaId);
+        Task<Clinica?> GetByIdNoTrackingAsync(int clinicaId);
         Task<Clinica?> GetByIdWithDetailsAsync(int clinicaId);
         Task<GetClinicaDashboardDto?> GetClinicaDashboardAsync(int clinicaId);
         Task<PaginaResultado<Clinica>> ListarAsync(ClinicaFiltro filtro);
