@@ -2,6 +2,8 @@
 
 Casos tirados de exemplos resolvidos e de regras numéricas da literatura de nutrição de cães e gatos, para conferir se o Imperium calcula o que as fontes dizem. Levantamento de 21/11/2026: 21 PDFs locais da monografia (`PFC-2/artigos`, `artigos/novos`, `outros artigos`), tabelas da WSAVA (`imagens/Wsava`) e uma busca dirigida na web. Ao todo são 192 casos. No levantamento, 101 batiam, 41 divergiam e 50 não eram testáveis. Depois das decisões de 22/11/2026, os 41 divergentes ficaram assim: 5 passam a bater (106 no total), 17 são diferenças mantidas e documentadas, 15 são erros da fonte e 4 são trabalho futuro. Os 50 não testáveis continuam iguais.
 
+**Atualização de 25/11/2026 (diretriz FEDIAF):** o formulário de dieta ganhou o campo "Diretriz" (NRC, 2006, ou FEDIAF, 2025), com os perfis das Tab. VII-6, VII-7, VII-9, VII-8b e VII-10. A-MAN-13 a 17, A-CRE-05, A-CRE-09 e A-GES-03 passam a bater com o perfil da FEDIAF, sem K manual. A lactação da cadela com mais de 8 filhotes (A-LAC-07) passa a usar o valor de 8 (NRC, 2006, p. 37–38).
+
 O detalhe de cada caso (fonte, página, conta refeita e onde testar) está em `literatura/`:
 - `grupoA.md`: cálculo energético e EM da ração (NRC/Carciofi, Ogoshi, ABINPET, FEDIAF).
 - `grupoB.md`: obesidade e emagrecimento (Guimarães e Tudury, Gomes, Oliveira, Carciofi, Purina, Vargas, Andrade, AAHA).
@@ -58,8 +60,9 @@ Para cada caso de dieta: cadastre o animal com espécie e sexo do caso, marque u
 | A-MAN-11 | Gato 3,2 kg, ECC 3 | Magro/ideal (100/0,67) | 218 | 54,0 | idem |
 | A-MAN-12 | Gato 3,1 kg, ECC 4 | Magro/ideal (100/0,67) | 213 | 52,8 | idem |
 | D-NRCD-01..04 | Cão 22,68 kg (50 lb) | 95 / 130 / 140 / 105 | 989 / 1353 / 1451 / 1093 | — | idem |
-| A-MAN-13 | Gato 4 kg | K 100 e 75, p 0,67 | 253 e 189 | — | não |
-| A-MAN-14 | Cão 15 kg | K 110 / 95 / 130 | 838 / 724 / ~1000 | — | não |
+| A-MAN-13 | Gato 4 kg | Diretriz FEDIAF: Gato Ativo (100/0,67) e Gato Castrado e/ou de Ambiente Interno (75/0,67) | 253 e 189 | — | `CasosLiteraturaTests` |
+| A-MAN-14 | Cão 15 kg | Diretriz FEDIAF: 3 a 7 anos (110) / mais de 7 anos (95) / 1 a 2 anos (130) | 838 / 724 / ~1000 (990,9) | — | idem |
+| A-MAN-15..17 | Cão e gato | Diretriz FEDIAF: perfis das Tab. VII-6, VII-7 e VII-9 (o trenó, 860–1240, não tem perfil) | K da tabela, sem digitar | — | `CalculoNecessidadeEnergeticaTests` (valores dos perfis) |
 
 Fontes: nrc:2007 p.13–16 e carciofi:apostila p.16–17 e 102–103 (A-MAN-01..12); fediaf:2025 p.59 (A-MAN-13/14); folheto NRC do cão (D-NRCD).
 
@@ -73,6 +76,8 @@ Fontes: nrc:2007 p.13–16 e carciofi:apostila p.16–17 e 102–103 (A-MAN-01..
 | A-CRE-04 | Gato | 1 / 4 kg | 198 (sistema 196,9; a fonte usa 6,732 no lugar de 6,7) | não |
 | D-FUK-01 | Cão (Labrador, 8 sem.) | 5,330 / 28,1 kg | 1091,29 | `CasosLiteraturaTests` |
 | D-FUK-02 | Cão (Labrador, 24 sem.) | 19,022 / 28,1 kg | 1723,64 | idem |
+| A-CRE-05 | Cão, diretriz FEDIAF, perfil Cão Filhote em Crescimento (254,1/0,75) | 15 / 30 kg e 17 / 35 kg | 1422,3 e 1578,4 (equação aplicada; a fonte não tem exemplo) | `CasosLiteraturaTests` |
+| A-CRE-09 | Gato 2 kg com 3 meses, diretriz FEDIAF, perfil Gato Filhote em Crescimento (100/0,67) | adulto 4 kg; fator 2,0 / 2,5 / vazio | 318,2 / 397,8 / 358,0 (centro 2,25, preenchido pela idade) | `CalculoNecessidadeEnergeticaTests` |
 
 ### Gestação (Dieta → Gestação)
 
@@ -83,7 +88,7 @@ Fontes: nrc:2007 p.13–16 e carciofi:apostila p.16–17 e 102–103 (A-MAN-01..
 | D-NRCD-05 | Cadela 22,68 kg | idem | 1940 | idem |
 | A-GES-04 | Gata 3,5 kg | perfil Gata em Gestação (K e p vêm preenchidos: 140/0,67), semana 1–9 | 324, sem projeções semanais | idem |
 
-| A-GES-03 | Cadela 30 kg | perfil Cadela em Gestação (130 × PC^0,75), que vem com K 130 e p 0,75 preenchidos; caixa "+26 × Peso" marcada | 2446 (NRC). FEDIAF/ABINPET usam K 132 (2472): divergência mantida | `CalculoNecessidadeEnergeticaTests` (perfil) |
+| A-GES-03 | Cadela 30 kg | NRC: perfil Cadela em Gestação (130 × PC^0,75); FEDIAF: perfil Cadela em Gestação – FEDIAF (132 × PC^0,75); caixa "+26 × Peso" marcada | 2446 (NRC) e 2472 (FEDIAF) | `CalculoNecessidadeEnergeticaTests` (NRC) e `CasosLiteraturaTests` (FEDIAF) |
 
 Na tela, confira também: a semana não passa de 9, e a gata não mostra "Projeções Energéticas".
 
@@ -97,7 +102,7 @@ Na tela, confira também: a semana não passa de 9, e a gata não mostra "Proje�
 | A-LAC-04 | Gata 3,5 kg | 4 / 3 | 483 | idem |
 | D-NRCD-08 | Cadela 15 kg | 6 / 4 | 3265 | idem |
 | D-NRCG-03 | Gata 9,072 kg | 4 / 3 | 1091 | idem |
-| A-LAC-07 | Cadela | 9 filhotes | calcula, e mostra o aviso "Mais de 8 filhotes: fora da faixa da fonte" | `AlertasDieta.test.jsx` |
+| A-LAC-07 | Cadela 27 kg | 10 / 1 | 4633,48, igual ao de 8 filhotes (m limitado a 4, NRC p. 37–38); mostra o aviso "Mais de 8 filhotes: fora da faixa da fonte" e "O cálculo usa o valor de 8 filhotes" | `CasosLiteraturaTests` e `AlertasDieta.test.jsx` |
 | D-NRCD-06..09 | Cadela 15 e 22,7 kg | 2/4/6/8 filhotes, semanas 1–4 | 32 valores do folheto NRC (ver `grupoD.md`) | não |
 
 ### Emagrecimento (Dieta → Emagrecimento)
@@ -142,11 +147,11 @@ As 13 divergências foram decididas com o iury em 22/11/2026. As decisões de c�
 | 4 | Taxas iguais para cão e gato (B-EMA-13, D-FLC/D-FLG) | Os três níveis continuam para gato. Acima de 1 %/semana, alerta: "pode ser prejudicial ao animal; o recomendado para gatos é 1 %". | Código |
 | 5 | Energia padrão alta no emagrecimento do cão (B-EMA-18) | No emagrecimento do cão, o perfil base sugerido passa a ser Cão Inativo (K 95). O veterinário pode trocar. | Código |
 | 6 | Volta à manutenção (B-REA-02) | Aviso no plano: ao atingir o alvo, aumentar a quantidade aos poucos e reavaliar. A transição automática fica como trabalho futuro. | Código (aviso) |
-| 7 | K padrão da cadela gestante (A-GES-03) | O perfil passa a preencher K = 130 e p = 0,75 (NRC). | Código |
-| 8 | Crescimento de cães (A-CRE-05/06) | Mantém a equação do NRC; a monografia diz que foi a adotada e cita a da FEDIAF/ABINPET como alternativa. | Documentar |
+| 7 | K padrão da cadela gestante (A-GES-03) | O perfil passa a preencher K = 130 e p = 0,75 (NRC). Em 25/11/2026: com a diretriz FEDIAF, o perfil próprio preenche 132. | Código |
+| 8 | Crescimento de cães (A-CRE-05/06) | Mantém a equação do NRC; a monografia diz que foi a adotada e cita a da FEDIAF/ABINPET como alternativa. Em 25/11/2026: a equação da FEDIAF entrou pela diretriz (A-CRE-05 bate); A-CRE-06 (ABINPET) continua divergente. | Documentar |
 | 9 | EM do Atwater na quantidade (A-EM-07) | Mantém a EM do NRC (4 passos) na quantidade; Atwater só na distribuição energética. | Documentar |
 | 10 | Fase da vida (A-FV-01, C-FV-02/04/05) | Mantém AAHA/AAFP e documenta as outras classificações e a ausência do porte gigante. | Documentar |
-| 11 | Lactação fora da faixa (A-LAC-07) | Calcula do mesmo jeito e mostra alerta de que os dados estão fora da faixa da fonte e o valor é estimativa. | Código (aviso) |
+| 11 | Lactação fora da faixa (A-LAC-07) | Calcula do mesmo jeito e mostra alerta de que os dados estão fora da faixa da fonte e o valor é estimativa. Em 25/11/2026: m passa a ser limitado a 4 (NRC, 2006, p. 37–38), e o aviso diz que o cálculo usa o valor de 8 filhotes. | Código |
 | 12 | Gato obeso no emagrecimento (A-EMA-02, B-EMA-12) | No emagrecimento do gato, o perfil base sugerido passa a ser o do gato magro/ideal: 100 × (peso alvo)^0,67 × fração. | Código |
 | 13 | Faixas de excesso de peso no enum (C-ECC) | Troca os comentários pelas faixas de Flanagan (2017, 2018): ECC 7 ≈ 20 %, 8 ≈ 30 %, 9 ≥ 40 % acima do ideal, com a citação. Nenhum comportamento muda. | Código (comentário) |
 
@@ -160,7 +165,7 @@ As 13 divergências foram decididas com o iury em 22/11/2026. As decisões de c�
 - C-ECC-06: decisão 2 (texto dos pontos 6 e 4).
 
 **Divergência mantida por decisão, a documentar na monografia (17):**
-- A-EM-07 (decisão 9); A-CRE-05 e A-CRE-06 (decisão 8); A-GES-03 (decisão 7: o padrão fica 130, 1 % abaixo dos 132 da FEDIAF/ABINPET); A-FV-01, C-FV-02, C-FV-04 e C-FV-05 (decisão 10); C-ECC-04 (decisão 2).
+- A-EM-07 (decisão 9); A-CRE-06 (decisão 8); A-CRE-05 e A-GES-03 batem desde 25/11/2026 com a diretriz FEDIAF (pelo NRC continuam 1735 e 130); A-FV-01, C-FV-02, C-FV-04 e C-FV-05 (decisão 10); C-ECC-04 (decisão 2).
 - B-EMA-12 (decisão 12): o sistema passa a usar 100 × alvo^0,67, ainda diferente dos 85 × atual^0,4 de Carciofi.
 - B-EMA-14 e D-MSD-01: Purina e Merck usam RER × fator; o sistema segue K × PC^p (NRC/FEDIAF).
 - B-EMA-16 e D-FLC-03: as fontes aceitam até 3 %/semana em cães; o sistema mantém o alerta acima de 2 % (Guimarães e Tudury, Carciofi).

@@ -2851,6 +2851,9 @@ namespace backend.Migrations
                     b.Property<DateOnly?>("DataInicio")
                         .HasColumnType("date");
 
+                    b.Property<int>("Diretriz")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("DuracaoEstimada")
                         .HasColumnType("integer");
 
@@ -2862,6 +2865,9 @@ namespace backend.Migrations
 
                     b.Property<int?>("FaseVida")
                         .HasColumnType("integer");
+
+                    b.Property<double?>("FatorCrescimento")
+                        .HasColumnType("double precision");
 
                     b.Property<double>("FatorK")
                         .HasColumnType("double precision");

@@ -1,5 +1,7 @@
 # O que o Imperium calcula (resumo de 21/11/2026, usado na extração dos casos)
 
+> Retrato de 21/11/2026, mantido como registro da classificação. Depois disso: lactação da cadela com m limitado a 4 (valor de 8 filhotes acima disso) e, em 25/11/2026, a diretriz FEDIAF (2025) como alternativa ao NRC, com perfis próprios, crescimento do cão (254,1 − 135 × r) × PC^0,75 e do gato (manutenção × fator da idade). O estado atual dos casos está em `../casos-literatura.md`.
+
 Use isto para decidir se um caso da literatura é testável no sistema.
 
 ## Ração (RacaoService) — EM a partir da análise garantida

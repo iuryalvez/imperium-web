@@ -10,10 +10,11 @@ import {
 import LabelComInfo from "../../../../../../../components/atoms/LabelComInfo";
 import FormulaPreview from "./FormulaPreview";
 import { useEffect } from "react";
+import { DIRETRIZ, ESPECIE, TIPO_DIETA, perfilPadrao } from "../perfisMetabolicos";
 
 export const MAX_FILHOTES_FONTE = 8;
 
-const FormLactacao = ({ form, especie, perfis, loading }) => {
+const FormLactacao = ({ form, especie, perfis, loading, diretriz = DIRETRIZ.NRC }) => {
   const perfisParaExibir = perfis || [];
   const multiplicadorCustom = Form.useWatch(
     "multiplicadorEnergetico",
@@ -32,15 +33,20 @@ const FormLactacao = ({ form, especie, perfis, loading }) => {
     (p) => p.value === perfilMetabolicoId,
   );
   const perfilMetabolicoLabel = perfilSelecionado?.label;
-  // As tabelas do NRC/FEDIAF vão até 8 filhotes; acima disso o cálculo é extrapolado.
+  // As tabelas do NRC (2006) e da FEDIAF (2025) vão até 8 filhotes; acima disso o cálculo usa o valor de 8.
   const foraDaFaixaDaFonte = numeroFilhotesWatch > MAX_FILHOTES_FONTE;
 
+  // Perfil padrão: a lactação da espécie na diretriz escolhida (Cadela 145 × PC^0,75; Gata 100 × PC^0,67).
   useEffect(() => {
-    if (!perfilMetabolicoId && (perfis?.length > 0)) {
-      if (isCao) form.setFieldValue("perfilMetabolico", 11);
-      if (isGato) form.setFieldValue("perfilMetabolico", 10);
+    if (!perfilMetabolicoId && (perfis?.length > 0) && (isCao || isGato)) {
+      const padrao = perfilPadrao(perfis, {
+        tipoDieta: TIPO_DIETA.LACTACAO,
+        especie: isGato ? ESPECIE.GATO : ESPECIE.CAO,
+        diretriz,
+      });
+      if (padrao) form.setFieldValue("perfilMetabolico", padrao);
     }
-  }, [isCao, isGato, perfilMetabolicoId, perfis, form]);
+  }, [isCao, isGato, perfilMetabolicoId, perfis, form, diretriz]);
 
   return (
     <div className="bg-gray-50 p-4 rounded-md border border-gray-200 mb-4">
@@ -120,7 +126,11 @@ const FormLactacao = ({ form, especie, perfis, loading }) => {
           showIcon
           className="mb-4"
           message={`Mais de ${MAX_FILHOTES_FONTE} filhotes: fora da faixa da fonte`}
-          description="As tabelas do NRC (2006) e da FEDIAF (2025) vão até 8 filhotes. O sistema calcula com a mesma equação, mas o valor é uma estimativa e deve ser acompanhado de perto."
+          description={
+            isGato
+              ? "Na gata, a constante de mais de 4 filhotes (70 × PC × L) vale para qualquer ninhada acima de 4 (NRC, 2006, Tab. 15-13; FEDIAF, 2025, Tab. VII-10). Com uma ninhada tão grande, acompanhe o peso de perto."
+              : "As tabelas do NRC (2006) e da FEDIAF (2025) vão até 8 filhotes, e o NRC indica que a produção de leite por filhote não aumenta de forma notável acima disso. O cálculo usa o valor de 8 filhotes."
+          }
         />
       )}
 

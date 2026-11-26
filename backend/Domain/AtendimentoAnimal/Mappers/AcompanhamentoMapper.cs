@@ -52,6 +52,7 @@ namespace backend.Domain.AtendimentoAnimal.Mappers
         [MapPropertyFromSource(nameof(DietaResumidaDto.NecessidadeEnergeticaKcal), Use = nameof(NecessidadeEnergetica))]
         [MapPropertyFromSource(nameof(DietaResumidaDto.RacaoUtilizada), Use = nameof(NomeDaRacaoDaDieta))]
         [MapPropertyFromSource(nameof(DietaResumidaDto.StatusLabel), Use = nameof(RotuloDoStatus))]
+        [MapPropertyFromSource(nameof(DietaResumidaDto.DiretrizLabel), Use = nameof(RotuloDaDiretriz))]
         [MapPropertyFromSource(nameof(DietaResumidaDto.NivelRestricaoLabel), Use = nameof(RotuloDoNivelRestricao))]
         [MapPropertyFromSource(nameof(DietaResumidaDto.SemanaAtual), Use = nameof(SemanaAtual))]
         [MapPropertyFromSource(nameof(DietaResumidaDto.FatorRestricao), Use = nameof(FatorRestricao))]
@@ -125,6 +126,9 @@ namespace backend.Domain.AtendimentoAnimal.Mappers
         private static string NomeDaRacaoDaDieta(Dieta dieta) => dieta.Racao?.Nome ?? "Ração não informada";
 
         private static string RotuloDoStatus(Dieta dieta) => DietaMapper.RotuloDoStatus(dieta);
+
+
+        private static string RotuloDaDiretriz(Dieta dieta) => dieta.Diretriz.GetDisplayName();
 
         private static string? RotuloDoNivelRestricao(Dieta dieta) => DietaMapper.RotuloDoNivelRestricao(dieta);
 

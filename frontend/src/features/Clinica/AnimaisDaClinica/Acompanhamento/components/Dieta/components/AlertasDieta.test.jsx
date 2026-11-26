@@ -76,9 +76,10 @@ const renderLactacao = (numeroFilhotes) =>
     </ComForm>,
   );
 
-test("lactação com mais de 8 filhotes avisa que está fora da faixa da fonte", () => {
+test("lactação com mais de 8 filhotes avisa que está fora da faixa da fonte e que usa o valor de 8 (NRC, 2006, p. 37–38)", () => {
   renderLactacao(9);
   expect(screen.getByText(/fora da faixa da fonte/i)).toBeInTheDocument();
+  expect(screen.getByText(/O cálculo usa o valor de 8 filhotes/i)).toBeInTheDocument();
 });
 
 test("lactação com 8 filhotes não mostra o aviso de fora da faixa", () => {

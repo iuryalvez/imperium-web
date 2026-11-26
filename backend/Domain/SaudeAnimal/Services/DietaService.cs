@@ -58,6 +58,8 @@ namespace backend.Domain.SaudeAnimal.Services
             dietaExistente.AvaliacaoId = avaliacao.Id;
             dietaExistente.RacaoId = racao.Id;
             dietaExistente.PerfilMetabolico = dto.PerfilMetabolico;
+            dietaExistente.Diretriz = dto.Diretriz ?? dietaExistente.Diretriz;
+            dietaExistente.FatorCrescimento = dto.FatorCrescimento;
             dietaExistente.MultiplicadorEnergetico = dto.MultiplicadorEnergetico;
             dietaExistente.Potencia = dto.Potencia;
             dietaExistente.HasAdicionalGestacaoCao = dto.HasAdicionalGestacaoCao ?? false;

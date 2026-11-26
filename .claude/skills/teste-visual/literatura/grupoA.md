@@ -28,11 +28,11 @@ Contas refeitas em Python, aplicando as fórmulas do código (`RacaoService`, `C
 | A-EM-16 | EM in vivo | fediaf p.41–42 | coleta total, exemplos 1 e 2 | 3312 kcal/kg | não faz | NÃO TESTÁVEL |
 | A-MAN-01..06 | Manutenção + g/dia | nrc p.13 e p.15; carciofi p.16 e p.102 | 6 cães do exercício | 774,6 … 205,6 kcal | idênticos | BATE (6) |
 | A-MAN-07..12 | Manutenção + g/dia | nrc p.14 e p.16; carciofi p.17 e p.103 | 6 gatos do exercício | 298 … 213 kcal | idênticos | BATE (6) |
-| A-MAN-13 | Manutenção | fediaf p.59 | gato 4 kg, K 100 e 75 | 253 e 189 kcal | 253,2 e 189,9 | BATE |
-| A-MAN-14 | Manutenção | fediaf p.59 | cão 15 kg, K 110, 95, 130 | 838, 724, ~1000 | 838,4; 724,1; 990,9 | BATE |
-| A-MAN-15 | Manutenção (idade) | fediaf p.54; abinpet p.22 | 130/110/95 por faixa etária | tabela | K manual | BATE (K manual) |
-| A-MAN-16 | Manutenção (atividade) | fediaf p.55; abinpet p.22 | 95/110/125/150–175/≤90/200/105 | tabela | K manual | BATE (K manual) |
-| A-MAN-17 | Manutenção (gato castrado) | fediaf p.57; abinpet p.23; carciofi p.9 (impr. 7) | 52–75 ou 75 × PC^0,67 | 35–45 kcal/kg (gato 4 kg) | 32,9–47,5 kcal/kg | BATE (K manual; tabela da fonte arredondada) |
+| A-MAN-13 | Manutenção | fediaf p.59 | gato 4 kg, K 100 e 75 | 253 e 189 kcal | 253,2 e 189,9 (perfis FEDIAF) | BATE |
+| A-MAN-14 | Manutenção | fediaf p.59 | cão 15 kg, K 110, 95, 130 | 838, 724, ~1000 | 838,4; 724,1; 990,9 (perfis FEDIAF) | BATE |
+| A-MAN-15 | Manutenção (idade) | fediaf p.54; abinpet p.22 | 130/110/95 por faixa etária | tabela | perfis FEDIAF (Tab. VII-6) | BATE |
+| A-MAN-16 | Manutenção (atividade) | fediaf p.55; abinpet p.22 | 95/110/125/150–175/≤90/200/105 | tabela | perfis FEDIAF (Tab. VII-7; 162,5 e 90; trenó sem perfil) | BATE |
+| A-MAN-17 | Manutenção (gato castrado) | fediaf p.57; abinpet p.23; carciofi p.9 (impr. 7) | 52–75 ou 75 × PC^0,67 | 35–45 kcal/kg (gato 4 kg) | 32,9–47,5 kcal/kg | BATE (perfil FEDIAF 75; tabela da fonte arredondada) |
 | A-MAN-18 | Manutenção (exótico) | nrc p.6; carciofi p.9 | 55–260 × PC^0,75 | faixa | perfil exótico, K manual | BATE (K manual) |
 | A-MAN-19 | Manutenção (variação) | nrc p.7; carciofi p.10; abinpet p.23 | erro individual > 50 % | aviso | — | NÃO TESTÁVEL |
 | A-MAN-20 | Manutenção (ambiente) | fediaf p.53 e p.55 | 70–144; +2–5 kcal/kg^0,75 por °C | ajuste | não faz | NÃO TESTÁVEL |
@@ -40,15 +40,15 @@ Contas refeitas em Python, aplicando as fórmulas do código (`RacaoService`, `C
 | A-CRE-02 | Crescimento | nrc p.8; carciofi p.11 | cão 15 kg, adulto 30 kg | 1735 | 1735,24 | BATE |
 | A-CRE-03 | Crescimento | ogoshi p.10 (impr. 73) | cão 17 kg, adulto 35 kg | 1934 | 1934,21 | BATE |
 | A-CRE-04 | Crescimento | ogoshi p.10 (impr. 73) | gato 1 kg, adulto 4 kg | 198 | 196,88 | BATE (−0,57 %; fonte com erro de digitação) |
-| A-CRE-05 | Crescimento | fediaf p.56; abinpet p.23 | (254,1 − 135·p)·PC^0,75 | 1422 (com 15/30) | 1735 | DIVERGE (método) |
+| A-CRE-05 | Crescimento | fediaf p.56; abinpet p.23 | (254,1 − 135·p)·PC^0,75 | 1422 (com 15/30) | 1422,3 com a diretriz FEDIAF (1735 pelo NRC) | BATE (diretriz FEDIAF) |
 | A-CRE-06 | Crescimento | abinpet p.23 | 210/175/140 por % do peso adulto | 1601 (com 15/30) | 1735 | DIVERGE (método) |
 | A-CRE-07 | Crescimento (neonato) | nrc p.8; fediaf p.56; abinpet p.23 | 25 kcal/100 g PC | — | usa a fórmula exponencial | NÃO TESTÁVEL |
 | A-CRE-08 | Crescimento (atividade) | nrc p.8 | filhote inativo −10 a 20 % | — | só via K | NÃO TESTÁVEL |
-| A-CRE-09 | Crescimento (gato, idade) | fediaf p.57; abinpet p.23 | 2,0–2,5 / 1,75–2,0 / 1,5 × MER | — | usa p, não idade | NÃO TESTÁVEL |
+| A-CRE-09 | Crescimento (gato, idade) | fediaf p.57; abinpet p.23 | 2,0–2,5 / 1,75–2,0 / 1,5 × MER | — | diretriz FEDIAF: fator pela idade, editável | BATE (diretriz FEDIAF) |
 | A-CRE-10 | Crescimento (curvas) | fediaf p.56 | % do peso adulto por idade | — | não faz | NÃO TESTÁVEL |
 | A-GES-01 | Gestação | nrc p.8–9; carciofi p.12 | cadela 30 kg, fase final | 2446 | 2446,42 | BATE |
 | A-GES-02 | Gestação | ogoshi p.11 (impr. 74) | cadela 22 kg, fase final | 1892 | 1892,57 | BATE |
-| A-GES-03 | Gestação | fediaf p.56; abinpet p.23 | cadela, K = 132 | 2472 (30 kg) | 2446 com K 130 | DIVERGE (constante; BATE com K 132) |
+| A-GES-03 | Gestação | fediaf p.56; abinpet p.23 | cadela, K = 132 | 2472 (30 kg) | 2472,1 com a diretriz FEDIAF (2446 pelo NRC) | BATE (diretriz FEDIAF) |
 | A-GES-04 | Gestação | ogoshi p.6; fediaf p.57; abinpet p.23 | gata 140 × PC^0,67 | 324 (3,5 kg, ilustrativo) | 324,08 | BATE |
 | A-GES-05 | Gestação (gata) | nrc p.8; ogoshi p.6 | ganho de 40–50 % | — | — | NÃO TESTÁVEL |
 | A-GES-06 | Gestação (início da fase final) | nrc p.8; ogoshi p.11; fediaf p.56 | quando somar 26 × PC | — | marcação manual | NÃO TESTÁVEL |
@@ -58,7 +58,7 @@ Contas refeitas em Python, aplicando as fórmulas do código (`RacaoService`, `C
 | A-LAC-04 | Lactação | ogoshi p.12 | gata 3,5 kg, 4 filhotes, sem. 3 | 483 | 483,49 | BATE |
 | A-LAC-05 | Lactação | fediaf p.56 | cadela 5–8 filhotes: 96 + 12(n−4) | = 24n + 12m | idem | BATE |
 | A-LAC-06 | Lactação | abinpet p.23 | "(96 + 12n)" | 5362 (literal, 27/7/1) | 4390 | DIVERGE (erro da fonte) |
-| A-LAC-07 | Lactação (fora da faixa) | nrc p.9–10; fediaf p.56–57 | > 8 filhotes; semana > 4 (cão) / > 7 (gato) | não definido | extrapola | NÃO TESTÁVEL |
+| A-LAC-07 | Lactação (fora da faixa) | nrc p.9–10; NRC (2006) p.37–38; fediaf p.56–57 | > 8 filhotes; semana > 4 (cão) / > 7 (gato) | produção por filhote não aumenta acima de 8 | m limitado a 4 (valor de 8 filhotes) | BATE (decisão de 25/11/2026) |
 | A-EMA-01 | Emagrecimento | fediaf p.55; abinpet p.22; nrc p.7 | ≤ 90 kcal/kg^0,75 (propensos à obesidade) | sem protocolo | método Guimarães e Tudury | NÃO TESTÁVEL |
 | A-EMA-02 | Emagrecimento (gato obeso) | nrc p.6 | 130 × PC^0,40 | equação de manutenção do obeso | aceita o perfil no peso alvo | NÃO TESTÁVEL (atenção) |
 | A-FV-01 | Fase da vida | fediaf p.54; abinpet p.22 | cão 1–2 / 3–7 / > 7 anos | sênior > 7 anos | sênior a partir de 7 (pequeno) ou 6 (grande) | DIVERGE (critério) |
@@ -242,18 +242,18 @@ Contas refeitas em Python, aplicando as fórmulas do código (`RacaoService`, `C
 ### A-MAN-15 — MER por idade (FEDIAF/ABINPET)
 - **Fonte:** fediaf:2025 p.54 (Tabela VII-6); abinpet:2024 p.22 (Tabela 6).
 - **Regra:** 1–2 anos: 130 (125–140); 3–7 anos: 110 (95–130); mais de 7 anos: 95 (80–120) kcal/kg^0,75.
-- **Sistema:** os perfis seguem o NRC por atividade. Não existe perfil 110 nem escolha automática por idade, mas o K é editável. **BATE (K manual).** Exemplo: cão de 15 kg com 5 anos → 838,42 (igual ao A-MAN-14).
+- **Sistema (25/11/2026):** com a diretriz FEDIAF, os perfis "Cão de 1 a 2 Anos" (130), "Cão de 3 a 7 Anos" (110) e "Cão com Mais de 7 Anos" (95) preenchem o K. Não há escolha automática por idade: o veterinário escolhe. **BATE.** Exemplo: cão de 15 kg com 5 anos → 838,42 (igual ao A-MAN-14).
 
 ### A-MAN-16 — MER por atividade (FEDIAF/ABINPET)
 - **Fonte:** fediaf:2025 p.55 (Tabela VII-7); abinpet:2024 p.22 (Tabela 7).
 - **Regra:** baixa (< 1 h) 95; moderada de baixo impacto 110; moderada de alto impacto 125; alta (3–6 h) 150–175; propensos à obesidade ≤ 90; Dogue Alemão 200 (200–250); Terra-nova 105 (80–132).
-- **Sistema:** 95, 105 e 200 coincidem com os perfis do NRC; 110, 125, 150–175 e 90 exigem K manual. **BATE (K manual).** Diferença de conceito: no sistema, 95 é "inativo"; na FEDIAF, 95 já é o cão que passeia na guia por menos de 1 h por dia.
+- **Sistema (25/11/2026):** com a diretriz FEDIAF, cada linha tem um perfil (3–6 h/dia preenche o centro, 162,5; "≤ 90" preenche 90). O trenó em frio extremo (860–1240) não tem perfil, por decisão do iury, e exige K manual (o campo vai até 1300). **BATE.** Diferença de conceito: no NRC, 95 é "inativo"; na FEDIAF, 95 já é o cão que passeia na guia por menos de 1 h por dia.
 
 ### A-MAN-17 — Gato castrado ou de interior
 - **Fonte:** fediaf:2025 p.57 (Tabela VII-9); abinpet:2024 p.23 (Tabela 9); carciofi:apostila p.9 (impr. 7) sugere 75 × PC^0,67 para castrados domiciliados e 60–70 para fêmeas castradas.
 - **Fonte diz:** 52–75 kcal/kg^0,67, ou 35–45 kcal/kg para um gato de 4 kg; gato ativo, 100, ou 60–65 kcal/kg.
 - **Recalculado:** para 4 kg, 52 → 32,9 kcal/kg; 75 → 47,5 kcal/kg; 100 → 63,3 kcal/kg. A faixa "35–45" da fonte não bate exatamente com 52–75 (é aproximada).
-- **Sistema:** não existe perfil 75, mas o K é editável. **BATE (K manual).** Exemplo: 4 kg com K 75 → 189,86 kcal.
+- **Sistema (25/11/2026):** com a diretriz FEDIAF, o perfil "Gato Castrado e/ou de Ambiente Interno" preenche 75 (faixa 52–75 na descrição). **BATE.** Exemplo: 4 kg → 189,86 kcal.
 
 ### A-MAN-18 — Gatos exóticos
 - **Fonte:** nrc:2007 p.6; carciofi:apostila p.9.
@@ -306,7 +306,7 @@ Contas refeitas em Python, aplicando as fórmulas do código (`RacaoService`, `C
 - **Fonte:** fediaf:2025 p.56 (Tabela VII-8b, de 8 semanas a 1 ano, Klein et al. 2019); abinpet:2024 p.23 (Tabela 8).
 - **Regra:** EM = (254,1 − 135,0 × PC atual/PC adulto) × PC atual^0,75. A fonte não traz exemplo resolvido.
 - **Aplicação (minha, com as entradas dos casos NRC):** 15/30 kg → 1422,3 kcal; 17/35 kg → 1578,4 kcal.
-- **Sistema:** 1735,2 e 1934,2 (+22 % e +23 %). **DIVERGE (método):** o sistema usa a equação exponencial do NRC.
+- **Sistema (25/11/2026):** com a diretriz FEDIAF e o perfil "Cão Filhote em Crescimento" (K = 254,1, editável; 135 e 0,75 fixos), 1422,3 e 1578,4. **BATE.** Com o NRC, continua 1735,2 e 1934,2.
 
 ### A-CRE-06 — Faixas por % do peso adulto (ABINPET)
 - **Fonte:** abinpet:2024 p.23 (Tabela 8): até 50 % do peso adulto, 210 kcal/kg^0,75; de 50 a 80 %, 175; de 80 a 100 %, 140.
@@ -325,7 +325,7 @@ Contas refeitas em Python, aplicando as fórmulas do código (`RacaoService`, `C
 ### A-CRE-09 — Gatinhos por idade (múltiplos da MER)
 - **Fonte:** fediaf:2025 p.57 (Tabela VII-10); abinpet:2024 p.23 (Tabela 10): até 4 meses, 2,0–2,5 × MER; de 4 a 9 meses, 1,75–2,0; de 9 a 12 meses, 1,5.
 - **Comparação (minha):** o multiplicador do NRC, 6,7 × (e^(−0,189p) − 0,66), vale 2,08 com p = 0,16, 1,97 com p = 0,25, 1,67 com p = 0,5 e 1,12 com p = 1, coerente com a faixa da FEDIAF até a metade do crescimento.
-- **Sistema:** usa p, não a idade. **NÃO TESTÁVEL.**
+- **Sistema (25/11/2026):** com a diretriz FEDIAF e o perfil "Gato Filhote em Crescimento" (100 × PC^0,67), a energia é a manutenção × fator. O fator é preenchido pela idade em meses com o centro da faixa (2,25; 1,875; 1,5), é editável de 1,5 a 2,5 e fica gravado na dieta; acima de 12 meses o cálculo é recusado. Exemplo (aplicação, sem exemplo na fonte): gato de 2 kg com 3 meses → 318,2 (2,0), 397,8 (2,5), 358,0 (2,25). **BATE.** Com o NRC, continua usando p.
 
 ### A-CRE-10 — Curvas de crescimento
 - **Fonte:** fediaf:2025 p.56 (Tabela VII-8a): % do peso adulto = a × ln(idade em semanas) − b, por faixa de peso adulto (por exemplo, ≤ 7 kg: 36,92 ln − 43,57).
@@ -353,7 +353,7 @@ Contas refeitas em Python, aplicando as fórmulas do código (`RacaoService`, `C
 - **Fonte:** fediaf:2025 p.56 (Tabela VII-8b, GfE 1989); abinpet:2024 p.23 (Tabela 8).
 - **Regra:** 4 primeiras semanas, 132 × PC^0,75; últimas 5 semanas, 132 × PC^0,75 + 26 × PC.
 - **Aplicação (minha, 30 kg):** início 1692,06; final 2472,06.
-- **Sistema:** com K 130 dá 1666,42 e 2446,42 (−1,04 % nos dois casos). **DIVERGE (constante: 132 contra 130 do NRC).** Com K 132 digitado, BATE.
+- **Sistema (25/11/2026):** com a diretriz FEDIAF, o perfil "Cadela em Gestação – FEDIAF" preenche 132: 1692,06 e 2472,06. **BATE.** Com o NRC (K 130), continua 1666,42 e 2446,42. O +26 × PC continua numa caixa manual.
 
 ### A-GES-04 — Gata gestante
 - **Fonte:** ogoshi:2015 p.6 (impr. 69); fediaf:2025 p.57 (Tabela VII-10); abinpet:2024 p.23 (Tabela 10). Regra: 140 × PC^0,67. Nenhuma das fontes traz exemplo resolvido.
@@ -412,8 +412,8 @@ Contas refeitas em Python, aplicando as fórmulas do código (`RacaoService`, `C
 
 ### A-LAC-07 — Fora da faixa da tabela
 - **Fonte:** nrc:2007 p.9–10 (m de 5 a 8 filhotes; L de 1 a 4 semanas para cadela e de 1 a 7 para gata); fediaf:2025 p.56–57.
-- **Sistema:** m = filhotes − 4, sem limite, e semanas além da tabela usam o último L (1,2 para cadela, 0,8 para gata). Ilustração: cadela de 27 kg com 10 filhotes na semana 1 → 5119,48 no sistema; limitando m a 4, daria 4633,48 (+10,5 %).
-- **Situação:** a fonte não define. **NÃO TESTÁVEL**, mas vale um teste de borda que trave o comportamento escolhido ou que exija validação acima de 8 filhotes.
+- **Sistema (25/11/2026):** m = filhotes − 4, limitado a 4, porque o NRC (2006, p. 37–38) diz que, acima de oito filhotes, a produção de leite por filhote não aumenta de forma notável. Semanas além da tabela usam o último L (1,2 para cadela, 0,8 para gata). Cadela de 27 kg com 10 filhotes na semana 1 → 4633,48 (antes, 5119,48). O aviso da tela continua e diz que o cálculo usa o valor de 8 filhotes.
+- **Situação:** **BATE** (decisão de 25/11/2026), com teste de borda em `CasosLiteraturaTests`.
 
 ---
 

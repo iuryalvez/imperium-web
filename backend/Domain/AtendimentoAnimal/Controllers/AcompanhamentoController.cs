@@ -53,7 +53,8 @@ public class AcompanhamentoController : ControllerBase
                     K = dados.multiplicador > 0 ? dados.multiplicador : (double?)null,
                     P = dados.potencia > 0 ? dados.potencia : (double?)null,
                     Especie = (int?)dados.especie,
-                    Sexo = (int?)dados.sexo
+                    Sexo = (int?)dados.sexo,
+                    Diretrizes = backend.Domain.SaudeAnimal.Services.PerfilMetabolicoDados.Diretrizes(p).Select(d => (int)d).ToArray()
                 };
             });
 

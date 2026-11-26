@@ -1,9 +1,10 @@
 import React from "react";
-import { Form, Row, Col, Select, InputNumber } from "antd";
+import { Form, Row, Col, Select, InputNumber, Alert } from "antd";
 import LabelComInfo from "../../../../../../../components/atoms/LabelComInfo";
 import FormulaPreview from "./FormulaPreview";
+import { DIRETRIZ } from "../perfisMetabolicos";
 
-const FormManutencao = ({ form, especie, perfis, loading, tipoDietaSelecionado }) => {
+const FormManutencao = ({ form, especie, perfis, loading, tipoDietaSelecionado, diretriz }) => {
   const perfisParaExibir = perfis || [];
   const multiplicadorCustom = Form.useWatch("multiplicadorEnergetico", form);
   const potencia = Form.useWatch("potencia", form);
@@ -21,6 +22,20 @@ const FormManutencao = ({ form, especie, perfis, loading, tipoDietaSelecionado }
       <h4 className="text-sm font-semibold text-gray-700 mb-3">
         {tipoDietaSelecionado === 5 ? "Ajuste Específico de Emagrecimento" : "Ajuste Específico de Manutenção"}
       </h4>
+
+      {diretriz === DIRETRIZ.FEDIAF && (
+        <Alert
+          type="info"
+          showIcon
+          className="mb-4"
+          message="Perfis da FEDIAF (2025): escolha uma tabela"
+          description={
+            isGato
+              ? "Gatos (Tab. VII-9): castrado e/ou de ambiente interno (75; faixa 52–75) ou ativo (100). Os valores são ponto de partida: ajuste o K pelo peso do animal (p. 54)."
+              : "Cães: por idade (Tab. VII-6, sem considerar a atividade) ou por atividade, raça e condição (Tab. VII-7, alternativa à VII-6). A FEDIAF não diz como combinar as duas: escolha um perfil de uma delas. Os valores são ponto de partida: ajuste o K pelo peso do animal (p. 54). Cães de trenó em frio extremo (860–1240) não têm perfil; digite o K."
+          }
+        />
+      )}
 
       <Row gutter={16}>
         <Col span={tipoDietaSelecionado === 5 ? 12 : 24}>
@@ -119,7 +134,7 @@ const FormManutencao = ({ form, especie, perfis, loading, tipoDietaSelecionado }
                 placeholder="Ex: 130"
                 style={{ width: "100%" }}
                 min={1}
-                max={1000}
+                max={1300}
                 step={0.5}
                 decimalSeparator=","
               />

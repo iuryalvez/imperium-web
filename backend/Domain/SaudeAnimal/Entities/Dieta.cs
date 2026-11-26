@@ -23,6 +23,10 @@ namespace backend.Domain.SaudeAnimal.Entities
         public double Expoente { get; set; } // Ex: 0.75, 0.67, 0.40
         public string PerfilNutricional { get; set; } = string.Empty; // Ex: "Cães ativos ou de canil (NRC, 2006)"
         public PerfilMetabolico? PerfilMetabolico { get; set; }
+        // Diretriz do cálculo (NRC, 2006, ou FEDIAF, 2025). As dietas antigas ficam com NRC.
+        public DiretrizNutricional Diretriz { get; set; } = DiretrizNutricional.NRC;
+        // Crescimento do gato pela FEDIAF (2025, Tab. VII-10): fator da idade que multiplica a manutenção (1,5 a 2,5).
+        public double? FatorCrescimento { get; set; }
         public bool IsCustomizado { get; set; } = false;
         public double? MultiplicadorEnergetico { get; set; } // exemplo: 150 kcal
         public double? Potencia { get; set; } // exemplo: 0.8 (em vez de 0.75)

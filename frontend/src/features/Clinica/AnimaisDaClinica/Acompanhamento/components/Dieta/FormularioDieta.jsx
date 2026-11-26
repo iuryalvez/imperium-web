@@ -16,11 +16,13 @@ import { message } from "antd";
 import { acompanhamentoAPI } from "../../../../../../api/clinica/acompanhamentoAPI";
 import { racoesDaClinicaAPI } from "../../../../../../api/clinica/racoesDaClinicaAPI";
 import SelectBuscaRemota from "../../../../../../components/atoms/SelectBuscaRemota";
+import LabelComInfo from "../../../../../../components/atoms/LabelComInfo";
 import FormManutencao from "./components/FormManutencao";
 import FormCrescimento from "./components/FormCrescimento";
 import FormLactacao from "./components/FormLactacao";
 import FormGestacao from "./components/FormGestacao";
 import FormEmagrecimento from "./components/FormEmagrecimento";
+import { DIRETRIZ, ESPECIE, OPCOES_DIRETRIZ, filtrarPerfis, pertenceADiretriz } from "./perfisMetabolicos";
 
 const opcoesTipoDietaBase = [
   { value: 1, label: "Manutenção" },
@@ -38,6 +40,7 @@ const FormularioDieta = ({
 }) => {
   const [form] = Form.useForm();
   const tipoDietaSelecionado = Form.useWatch("tipoDieta", form);
+  const diretrizSelecionada = Form.useWatch("diretriz", form) ?? DIRETRIZ.NRC;
 
   const isGato =
     initialValues?.especieAnimal === 2 ||
@@ -92,6 +95,16 @@ const FormularioDieta = ({
   // ao trocar de perfil, o K e o P antigos ainda estão no formulário por um instante e
   // não podem ser confundidos com uma personalização.
   const handleValuesChange = (valoresAlterados, todosOsValores) => {
+    // Trocar a diretriz troca a lista de perfis: limpa o perfil, o K, o P e o fator de crescimento.
+    if ("diretriz" in valoresAlterados) {
+      form.setFieldsValue({
+        perfilMetabolico: undefined,
+        multiplicadorEnergetico: undefined,
+        potencia: undefined,
+        fatorCrescimento: undefined,
+      });
+      return;
+    }
     if (!("multiplicadorEnergetico" in valoresAlterados) && !("potencia" in valoresAlterados)) return;
 
     const perfil = perfisMetabolicos.find((p) => p.value === todosOsValores.perfilMetabolico);
@@ -104,7 +117,12 @@ const FormularioDieta = ({
 
     const especieBuscada = isGato ? 2 : 1;
     const perfilGenerico = perfisMetabolicos.find(
-      (g) => g.tiposDieta?.includes(todosOsValores.tipoDieta) && g.k === null && g.p === null && g.especie === especieBuscada,
+      (g) =>
+        g.tiposDieta?.includes(todosOsValores.tipoDieta) &&
+        g.k === null &&
+        g.p === null &&
+        g.especie === especieBuscada &&
+        pertenceADiretriz(g, todosOsValores.diretriz),
     );
     if (perfilGenerico && perfilGenerico.value !== perfil.value) {
       form.setFieldValue("perfilMetabolico", perfilGenerico.value);
@@ -129,6 +147,8 @@ const FormularioDieta = ({
       form.setFieldsValue({
         racaoId: initialValues.racaoId,
         tipoDieta: parsedTipoDieta,
+        diretriz: initialValues.diretriz || DIRETRIZ.NRC,
+        fatorCrescimento: initialValues.fatorCrescimento ?? undefined,
         pesoAtual: initialValues.pesoAtual || initialValues.peso,
         pesoIdeal: initialValues.pesoIdeal,
         numeroFilhotes:
@@ -192,26 +212,13 @@ const FormularioDieta = ({
   const opcoesTipoDieta = getFilteredOpcoesTipoDieta();
 
   const renderSpecificForm = () => {
-    const perfisFiltrados = perfisMetabolicos.filter((p) => {
-      const currentPerfil =
-        form.getFieldValue("perfilMetabolico") ||
-        initialValues?.perfilMetabolico;
-      const isSelected = currentPerfil && p.value === currentPerfil;
-
-      const isPerfilGato = p.label.toLowerCase().includes("gat");
-      const especieMatch = isGato ? isPerfilGato : !isPerfilGato;
-      let dietaMatch = p.tiposDieta?.includes(tipoDietaSelecionado);
-      
-      // Para Lactação (3) de cães, também disponibilizamos Manutenção (1)
-      if (tipoDietaSelecionado === 3 && isCao) {
-        dietaMatch = dietaMatch || p.tiposDieta?.includes(1);
-      }
-      // Para Gestação (4), disponibiliza-se os mesmos perfis da Manutenção (1) além dos próprios perfis de gestação
-      if (tipoDietaSelecionado === 4) {
-        dietaMatch = dietaMatch || p.tiposDieta?.includes(1);
-      }
-
-      return (especieMatch && dietaMatch) || isSelected;
+    // Filtra pela espécie (campo especie do perfil), pelo tipo de dieta e pela diretriz.
+    // Na lactação do cão e na gestação também entram os perfis de manutenção.
+    const perfisFiltrados = filtrarPerfis(perfisMetabolicos, {
+      tipoDieta: tipoDietaSelecionado,
+      especie: isGato ? ESPECIE.GATO : ESPECIE.CAO,
+      diretriz: diretrizSelecionada,
+      perfilAtual: form.getFieldValue("perfilMetabolico"),
     });
 
     switch (tipoDietaSelecionado) {
@@ -219,6 +226,7 @@ const FormularioDieta = ({
         return (
           <FormManutencao
             form={form}
+            diretriz={diretrizSelecionada}
             especie={initialValues?.especieAnimal}
             perfis={perfisFiltrados}
             loading={loadingPerfis}
@@ -229,6 +237,7 @@ const FormularioDieta = ({
         return (
           <FormEmagrecimento
             form={form}
+            diretriz={diretrizSelecionada}
             especie={initialValues?.especieAnimal}
             perfis={perfisFiltrados}
             loading={loadingPerfis}
@@ -241,15 +250,18 @@ const FormularioDieta = ({
         return (
           <FormCrescimento
             form={form}
+            diretriz={diretrizSelecionada}
             perfis={perfisFiltrados}
             loading={loadingPerfis}
             especie={initialValues?.especieAnimal}
+            nascimento={dadosAnimal?.nascimento}
           />
         );
       case 3:
         return (
           <FormLactacao
             form={form}
+            diretriz={diretrizSelecionada}
             especie={initialValues?.especieAnimal}
             perfis={perfisFiltrados}
             loading={loadingPerfis}
@@ -259,6 +271,7 @@ const FormularioDieta = ({
         return (
           <FormGestacao
             form={form}
+            diretriz={diretrizSelecionada}
             perfis={perfisFiltrados}
             loading={loadingPerfis}
             especie={initialValues?.especieAnimal}
@@ -287,7 +300,7 @@ const FormularioDieta = ({
         />
       )}
       <Row gutter={16}>
-        <Col span={12}>
+        <Col xs={24} md={8}>
           <Form.Item
             name="racaoId"
             label="Ração Base"
@@ -301,7 +314,7 @@ const FormularioDieta = ({
             />
           </Form.Item>
         </Col>
-        <Col span={12}>
+        <Col xs={24} md={8}>
           <Form.Item
             name="tipoDieta"
             label="Tipo da Dieta"
@@ -312,6 +325,22 @@ const FormularioDieta = ({
               placeholder="Selecione o tipo da dieta"
               disabled={initialValues?.status === 2} // 2 = EmAndamento
             />
+          </Form.Item>
+        </Col>
+        <Col xs={24} md={8}>
+          <Form.Item
+            name="diretriz"
+            label={
+              <LabelComInfo
+                label="Diretriz"
+                tituloPopover="Diretriz do cálculo"
+                conteudoPopover="Fonte dos perfis e das equações: NRC (2006) ou FEDIAF (2025). Ela filtra a lista de perfis, define a fórmula e fica gravada na dieta. Na FEDIAF, os valores das tabelas são ponto de partida e devem ser ajustados pelo peso do animal (FEDIAF, 2025, p. 54)."
+              />
+            }
+            initialValue={DIRETRIZ.NRC}
+            rules={[{ required: true }]}
+          >
+            <Select options={OPCOES_DIRETRIZ} />
           </Form.Item>
         </Col>
       </Row>

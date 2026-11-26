@@ -114,6 +114,63 @@ namespace backend.Tests.Unitarios
             AssertProximo(esperado, _calculo.CalcularLactacao(animal, dieta), caso);
         }
 
+        // A-LAC-07: nrc:2007 p.9–10 (m vai do 5º ao 8º filhote); NRC (2006, p. 37–38): acima de 8 filhotes
+        // a produção de leite por filhote não aumenta de forma notável. Com 10 filhotes, o valor é o de 8.
+        [Fact]
+        public void Lactacao_CadelaComMaisDe8Filhotes_A_LAC_07_UsaOValorDe8()
+        {
+            var animal = new Animal { Especie = EspecieAnimal.Cao, Sexo = Sexo.Femea, Peso = 27 };
+            var dieta = new Dieta
+            {
+                TipoDieta = TipoDieta.Lactacao, PerfilMetabolico = PerfilMetabolico.CadelaEmLactacao, MultiplicadorEnergetico = 145, Potencia = 0.75,
+                NumeroFilhotes = 10, SemanaLactacao = 1,
+            };
+
+            // 145 × 27^0,75 + 27 × (24 × 4 + 12 × 4) × 0,75 = 4633,48
+            AssertProximo(4633.48, _calculo.CalcularLactacao(animal, dieta), "A-LAC-07");
+        }
+
+        // FEDIAF (2025), com os perfis da diretriz FEDIAF:
+        // A-MAN-13 e A-MAN-14: fediaf:2025 p.59 (gato de 4 kg; cão de 15 kg, o "1000" do NRC é aproximado: 990,9);
+        // A-GES-03: fediaf:2025 p.56, Tab. VII-8b (cadela de 30 kg, 5 últimas semanas, 132 × PC^0,75 + 26 × PC).
+        [Theory]
+        [InlineData("A-MAN-13", EspecieAnimal.Gato, TipoDieta.Manutencao, PerfilMetabolico.GatoFediafAtivo, 4.0, 253.0)]
+        [InlineData("A-MAN-13", EspecieAnimal.Gato, TipoDieta.Manutencao, PerfilMetabolico.GatoFediafCastradoInterno, 4.0, 189.0)]
+        [InlineData("A-MAN-14", EspecieAnimal.Cao, TipoDieta.Manutencao, PerfilMetabolico.CaoFediaf3a7Anos, 15.0, 838.0)]
+        [InlineData("A-MAN-14", EspecieAnimal.Cao, TipoDieta.Manutencao, PerfilMetabolico.CaoFediafAcima7Anos, 15.0, 724.0)]
+        [InlineData("A-MAN-14", EspecieAnimal.Cao, TipoDieta.Manutencao, PerfilMetabolico.CaoFediaf1a2Anos, 15.0, 1000.0)]
+        [InlineData("A-GES-03", EspecieAnimal.Cao, TipoDieta.Gestacao, PerfilMetabolico.CadelaFediafGestacao, 30.0, 2472.0)]
+        public void Fediaf_ExemploDaLiteratura_ComPerfilDaFediaf_BateComAFonte(string caso, EspecieAnimal especie, TipoDieta tipo, PerfilMetabolico perfil, double peso, double esperado)
+        {
+            var (k, p, _, _, _) = PerfilMetabolicoDados.Dados[perfil];
+            var animal = new Animal { Especie = especie, Sexo = Sexo.Femea, Peso = peso };
+            var dieta = new Dieta
+            {
+                TipoDieta = tipo, PerfilMetabolico = perfil, MultiplicadorEnergetico = k, Potencia = p,
+                Diretriz = DiretrizNutricional.FEDIAF, SemanaGestacao = 6, HasAdicionalGestacaoCao = true,
+            };
+
+            AssertProximo(esperado, _calculo.CalcularNecessidadeTotal(animal, dieta), caso);
+        }
+
+        // A-CRE-05: fediaf:2025 p.56 (Tab. VII-8b, 8 semanas a 1 ano). A fonte não traz exemplo resolvido;
+        // o esperado é a equação aplicada às entradas dos casos do NRC (15/30 kg → 1422,3; 17/35 kg → 1578,4).
+        [Theory]
+        [InlineData("A-CRE-05", 15.0, 30.0, 1422.3)]
+        [InlineData("A-CRE-05", 17.0, 35.0, 1578.4)]
+        public void CrescimentoCaoFediaf_ExemploDaLiteratura_BateComAEquacao(string caso, double peso, double pesoAdulto, double esperado)
+        {
+            var (k, p, _, _, _) = PerfilMetabolicoDados.Dados[PerfilMetabolico.CaoFilhoteFediafCrescimento];
+            var animal = new Animal { Especie = EspecieAnimal.Cao, Sexo = Sexo.Macho, Peso = peso };
+            var dieta = new Dieta
+            {
+                TipoDieta = TipoDieta.Crescimento, PerfilMetabolico = PerfilMetabolico.CaoFilhoteFediafCrescimento,
+                MultiplicadorEnergetico = k, Potencia = p, PesoObjetivo = pesoAdulto, Diretriz = DiretrizNutricional.FEDIAF,
+            };
+
+            AssertProximo(esperado, _calculo.CalcularNecessidadeTotal(animal, dieta), caso);
+        }
+
         // neves:2006 p.9 (Tabelas 2 e 3, exemplos do método usado no sistema); carciofi:obesidade p.12–13 (K 72).
         [Theory]
         [InlineData("B-EMA-01", EspecieAnimal.Cao, 35.0, 28.0, 132.0, 0.75, NivelRestricao.Moderada, 960.0)]

@@ -17,6 +17,7 @@ namespace backend.Domain.SaudeAnimal.Mappers
         [MapperRequiredMapping(RequiredMappingStrategy.Target)]
         [MapProperty(nameof(@Dieta.Racao.Nome), nameof(GetDietaDto.NomeRacao))]
         [MapPropertyFromSource(nameof(GetDietaDto.StatusLabel), Use = nameof(RotuloDoStatus))]
+        [MapPropertyFromSource(nameof(GetDietaDto.DiretrizLabel), Use = nameof(RotuloDaDiretriz))]
         [MapPropertyFromSource(nameof(GetDietaDto.NivelRestricaoLabel), Use = nameof(RotuloDoNivelRestricao))]
         [MapPropertyFromSource(nameof(GetDietaDto.SemanaAtual), Use = nameof(SemanaAtual))]
         [MapPropertyFromSource(nameof(GetDietaDto.FatorRestricao), Use = nameof(FatorRestricao))]
@@ -38,6 +39,8 @@ namespace backend.Domain.SaudeAnimal.Mappers
         public static partial CreateDietaDto ParaCriacao(UpdateDietaDto dto);
 
         internal static string RotuloDoStatus(Dieta dieta) => dieta.Status.GetDisplayName();
+
+        internal static string RotuloDaDiretriz(Dieta dieta) => dieta.Diretriz.GetDisplayName();
 
         internal static string? RotuloDoNivelRestricao(Dieta dieta) => dieta.NivelRestricao?.GetDisplayName();
 

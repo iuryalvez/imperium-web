@@ -181,6 +181,130 @@ namespace backend.Tests.Dietas
 
         #endregion
 
+        #region Diretriz (NRC ou FEDIAF)
+
+        [Fact]
+        public async Task Criar_SemDiretriz_GravaNrc()
+        {
+            var c = await ComAvaliacaoAsync();
+
+            var dieta = await CriarDietaAsync(c.Gestor, c.Avaliacao);
+
+            Assert.Equal(DiretrizNutricional.NRC, dieta.Diretriz);
+            Assert.Equal("NRC (2006)", dieta.DiretrizLabel);
+            Assert.Null(dieta.FatorCrescimento);
+            await using var contexto = _factory.CriarContexto();
+            Assert.Equal(DiretrizNutricional.NRC, (await contexto.Dietas.AsNoTracking().FirstAsync(d => d.Id == dieta.Id)).Diretriz);
+        }
+
+        /// <summary>FEDIAF (2025, Tab. VII-6, p. 54): cão de 3 a 7 anos, 110 × PC^0,75.</summary>
+        [Fact]
+        public async Task Criar_ManutencaoFediaf_GravaADiretrizEOHistoricoMostra()
+        {
+            var c = await ComAvaliacaoAsync();
+
+            var dieta = await CriarDietaAsync(c.Gestor, c.Avaliacao, new
+            {
+                avaliacaoId = c.Avaliacao.Id, acompanhamentoId = c.Avaliacao.AcompanhamentoId, racaoId = c.RacaoId,
+                tipoDieta = 1, diretriz = 2, perfilMetabolico = (int)PerfilMetabolico.CaoFediaf3a7Anos,
+                multiplicadorEnergetico = 110.0, potencia = 0.75, pesoAtual = 20.5,
+            });
+
+            Assert.Equal(DiretrizNutricional.FEDIAF, dieta.Diretriz);
+            Assert.Equal("FEDIAF (2025)", dieta.DiretrizLabel);
+            Assert.Equal(Math.Round(Math.Round(110 * Math.Pow(20.5, 0.75), 3), 2), dieta.EnergiaMetabolizavel);
+            Assert.Contains("FEDIAF, 2025, Tab. VII-6", dieta.PerfilNutricional);
+            var noHistorico = await DietaNoHistoricoAsync(c.Gestor, c.Avaliacao.AcompanhamentoId, dieta.Id);
+            Assert.Equal((int)DiretrizNutricional.FEDIAF, noHistorico.Diretriz);
+            Assert.Equal("FEDIAF (2025)", noHistorico.DiretrizLabel);
+        }
+
+        [Fact]
+        public async Task Criar_PerfilDoNrcComDiretrizFediaf_RetornaBadRequestESemDieta()
+        {
+            var c = await ComAvaliacaoAsync();
+
+            var resposta = await c.Gestor.PostAsJsonAsync(Rota, new
+            {
+                avaliacaoId = c.Avaliacao.Id, acompanhamentoId = c.Avaliacao.AcompanhamentoId, racaoId = c.RacaoId,
+                tipoDieta = 1, diretriz = 2, perfilMetabolico = (int)PerfilMetabolico.CaoAtivo,
+                multiplicadorEnergetico = 130.0, potencia = 0.75, pesoAtual = 20.5,
+            });
+
+            Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+            Assert.Contains("não pertence à diretriz FEDIAF (2025)", await TextoAsync(resposta));
+            await AssertSemDietaAsync(c.Avaliacao.Id);
+        }
+
+        [Fact]
+        public async Task Atualizar_SemDiretriz_MantemADiretrizDaDieta()
+        {
+            var c = await ComAvaliacaoAsync();
+            var dieta = await CriarDietaAsync(c.Gestor, c.Avaliacao, new
+            {
+                avaliacaoId = c.Avaliacao.Id, acompanhamentoId = c.Avaliacao.AcompanhamentoId, racaoId = c.RacaoId,
+                tipoDieta = 1, diretriz = 2, perfilMetabolico = (int)PerfilMetabolico.CaoFediaf3a7Anos,
+                multiplicadorEnergetico = 110.0, potencia = 0.75, pesoAtual = 20.5,
+            });
+
+            var resposta = await c.Gestor.PutAsJsonAsync($"{Rota}/{dieta.Id}", new
+            {
+                id = dieta.Id, avaliacaoId = c.Avaliacao.Id, racaoId = c.RacaoId, tipoDieta = 1,
+                perfilMetabolico = (int)PerfilMetabolico.CaoFediaf3a7Anos, multiplicadorEnergetico = 110.0, potencia = 0.75, pesoAtual = 22,
+            });
+
+            Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+            Assert.Equal((int)DiretrizNutricional.FEDIAF, (await DietaNoHistoricoAsync(c.Gestor, c.Avaliacao.AcompanhamentoId, dieta.Id)).Diretriz);
+        }
+
+        /// <summary>
+        /// FEDIAF (2025, Tab. VII-10, p. 57): gato filhote de 2 kg com 3 meses, sem fator informado,
+        /// usa o centro da faixa até 4 meses (2,25) e grava o fator: 100 × 2^0,67 × 2,25 = 358,0 kcal.
+        /// </summary>
+        [Fact]
+        public async Task Criar_CrescimentoGatoFediafSemFator_GravaOFatorDaIdade()
+        {
+            var atendimento = await MontarAtendimentoAsync(_cenario, "A", Especie.Gato);
+            await using (var contexto = _factory.CriarContexto())
+            {
+                var animal = await contexto.Animais.FirstAsync(a => a.Id == atendimento.AnimalId);
+                animal.Nascimento = DateTime.SpecifyKind(DateTime.Today.AddMonths(-3), DateTimeKind.Utc);
+                await contexto.SaveChangesAsync();
+            }
+            var avaliacao = await SalvarAvaliacaoAsync(atendimento.Gestor, atendimento.ConsultaId, atendimento.RacaoId, peso: 2);
+
+            var dieta = await CriarDietaAsync(atendimento.Gestor, avaliacao, new
+            {
+                avaliacaoId = avaliacao.Id, acompanhamentoId = avaliacao.AcompanhamentoId, racaoId = atendimento.RacaoId,
+                tipoDieta = 2, diretriz = 2, perfilMetabolico = (int)PerfilMetabolico.GatoFilhoteFediafCrescimento,
+                multiplicadorEnergetico = 100.0, potencia = 0.67, pesoAtual = 2.0, pesoObjetivo = 4.0,
+            });
+
+            Assert.Equal(2.25, dieta.FatorCrescimento);
+            Assert.Equal(Math.Round(Math.Round(100 * Math.Pow(2, 0.67) * 2.25, 3), 2), dieta.EnergiaMetabolizavel);
+            await using var leitura = _factory.CriarContexto();
+            Assert.Equal(2.25, (await leitura.Dietas.AsNoTracking().FirstAsync(d => d.Id == dieta.Id)).FatorCrescimento);
+        }
+
+        [Fact]
+        public async Task Criar_FatorDeCrescimentoForaDaFaixa_RetornaBadRequest()
+        {
+            var c = await ComAvaliacaoAsync();
+
+            var resposta = await c.Gestor.PostAsJsonAsync(Rota, new
+            {
+                avaliacaoId = c.Avaliacao.Id, acompanhamentoId = c.Avaliacao.AcompanhamentoId, racaoId = c.RacaoId,
+                tipoDieta = 2, diretriz = 2, perfilMetabolico = (int)PerfilMetabolico.CaoFilhoteFediafCrescimento,
+                multiplicadorEnergetico = 254.1, potencia = 0.75, pesoAtual = 10, pesoObjetivo = 30, fatorCrescimento = 3.0,
+            });
+
+            Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+            Assert.Contains("entre 1,5 e 2,5", await TextoAsync(resposta));
+            await AssertSemDietaAsync(c.Avaliacao.Id);
+        }
+
+        #endregion
+
         #region Atualizar e excluir
 
         [Fact]

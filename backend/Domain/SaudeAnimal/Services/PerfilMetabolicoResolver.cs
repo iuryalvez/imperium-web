@@ -12,6 +12,9 @@ namespace backend.Domain.SaudeAnimal.Services
             if (dieta.PerfilMetabolico.HasValue)
                 return dieta.PerfilMetabolico.Value;
 
+            if (dieta.Diretriz == DiretrizNutricional.FEDIAF)
+                return ResolverFediaf(animal, dieta);
+
             switch (dieta.TipoDieta)
             {
                 case TipoDieta.Manutencao:
@@ -40,6 +43,25 @@ namespace backend.Domain.SaudeAnimal.Services
                 default:
                     throw new InvalidOperationException($"Tipo de dieta '{dieta.TipoDieta}' não suportado.");
             }
+        }
+
+        /// <summary>
+        /// Perfil padrão quando a diretriz é a FEDIAF (2025) e o veterinário não escolheu um perfil.
+        /// Na manutenção e no emagrecimento usa o genérico da espécie: a FEDIAF não diz como combinar
+        /// idade e atividade (Tab. VII-6 e VII-7), então o sistema não escolhe sozinho.
+        /// </summary>
+        private static PerfilMetabolico ResolverFediaf(Animal animal, Dieta dieta)
+        {
+            bool gato = animal.Especie == EspecieAnimal.Gato;
+            return dieta.TipoDieta switch
+            {
+                TipoDieta.Manutencao => gato ? PerfilMetabolico.GatoEmManutencao : PerfilMetabolico.CaoEmManutencao,
+                TipoDieta.Emagrecimento => gato ? PerfilMetabolico.GatoEmEmagrecimento : PerfilMetabolico.CaoEmEmagrecimento,
+                TipoDieta.Crescimento => gato ? PerfilMetabolico.GatoFilhoteFediafCrescimento : PerfilMetabolico.CaoFilhoteFediafCrescimento,
+                TipoDieta.Lactacao => gato ? PerfilMetabolico.GataEmLactacao : PerfilMetabolico.CadelaEmLactacao,
+                TipoDieta.Gestacao => gato ? PerfilMetabolico.GataEmGestacao : PerfilMetabolico.CadelaFediafGestacao,
+                _ => throw new InvalidOperationException($"Tipo de dieta '{dieta.TipoDieta}' não suportado."),
+            };
         }
 
         private static PerfilMetabolico? ResolverManutencao(Animal animal)

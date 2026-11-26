@@ -377,7 +377,7 @@ namespace backend.Tests.Acompanhamentos
         [Theory]
         [InlineData(Perfis.Gestor)]
         [InlineData(Perfis.Tecnico)]
-        public async Task PerfisMetabolicos_QualquerPerfil_RetornaOsDezenovePerfisComRotulo(string perfil)
+        public async Task PerfisMetabolicos_QualquerPerfil_RetornaOsTrintaEQuatroPerfisComRotuloEDiretriz(string perfil)
         {
             var clinica = await _cenario.CriarClinicaAsync("A");
             var cliente = await _cenario.ClienteAsync(clinica, perfil);
@@ -387,12 +387,24 @@ namespace backend.Tests.Acompanhamentos
             Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
             using var json = JsonDocument.Parse(await TextoAsync(resposta));
             var itens = json.RootElement.EnumerateArray().ToList();
-            Assert.Equal(19, itens.Count);
+            // 19 perfis do NRC (2006) e genéricos + 15 da FEDIAF (2025)
+            Assert.Equal(34, itens.Count);
             var caoAtivo = itens.Single(i => i.GetProperty("value").GetInt32() == (int)PerfilMetabolico.CaoAtivo);
-            Assert.Equal("Cão Ativo ou de Canil - Necessidade média (130 × PC^0,75)", caoAtivo.GetProperty("label").GetString());
+            Assert.Equal("Cão Ativo ou de Canil - Necessidade média (130 × PC^0,75) – NRC (2006)", caoAtivo.GetProperty("label").GetString());
             Assert.Equal(130, caoAtivo.GetProperty("k").GetDouble());
             Assert.Equal(0.75, caoAtivo.GetProperty("p").GetDouble());
             Assert.Contains(1, caoAtivo.GetProperty("tiposDieta").EnumerateArray().Select(t => t.GetInt32()));
+            Assert.Equal(new[] { 1 }, caoAtivo.GetProperty("diretrizes").EnumerateArray().Select(d => d.GetInt32()));
+
+            // FEDIAF (2025, Tab. VII-6, p. 54): cão de 3 a 7 anos, 110 × PC^0,75, só na diretriz FEDIAF
+            var cao3a7 = itens.Single(i => i.GetProperty("value").GetInt32() == (int)PerfilMetabolico.CaoFediaf3a7Anos);
+            Assert.Equal(110, cao3a7.GetProperty("k").GetDouble());
+            Assert.Equal(1, cao3a7.GetProperty("especie").GetInt32());
+            Assert.Equal(new[] { 2 }, cao3a7.GetProperty("diretrizes").EnumerateArray().Select(d => d.GetInt32()));
+
+            // Mesmos valores nas duas fontes: a lactação da cadela vale para NRC e FEDIAF
+            var cadelaLactacao = itens.Single(i => i.GetProperty("value").GetInt32() == (int)PerfilMetabolico.CadelaEmLactacao);
+            Assert.Equal(new[] { 1, 2 }, cadelaLactacao.GetProperty("diretrizes").EnumerateArray().Select(d => d.GetInt32()));
         }
 
         [Fact]

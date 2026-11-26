@@ -3,8 +3,9 @@ import { Form, Row, Col, Select, InputNumber, Alert, Checkbox } from "antd";
 import LabelComInfo from "../../../../../../../components/atoms/LabelComInfo";
 import FormulaPreview from "./FormulaPreview";
 import { useEffect } from "react";
+import { DIRETRIZ, ESPECIE, TIPO_DIETA, perfilPadrao } from "../perfisMetabolicos";
 
-const FormGestacao = ({ form, especie, perfis, loading }) => {
+const FormGestacao = ({ form, especie, perfis, loading, diretriz = DIRETRIZ.NRC }) => {
   const perfisParaExibir = perfis || [];
   const isGato = especie === 2 || String(especie).toLowerCase() === "gato";
   const isCao = especie === 1 || String(especie).toLowerCase() === "cao";
@@ -17,12 +18,20 @@ const FormGestacao = ({ form, especie, perfis, loading }) => {
   const perfilSelecionado = perfisParaExibir.find((p) => p.value === perfilMetabolicoId);
   const perfilMetabolicoLabel = perfilSelecionado?.label;
 
+  const isFediaf = diretriz === DIRETRIZ.FEDIAF;
+
+  // Perfil padrão: a gestação da espécie na diretriz escolhida
+  // (cadela 130 no NRC e 132 na FEDIAF; gata 140 × PC^0,67 nas duas).
   useEffect(() => {
-    if (!perfilMetabolicoId && (perfis?.length > 0)) {
-      if (isCao) form.setFieldValue("perfilMetabolico", 14);
-      if (isGato) form.setFieldValue("perfilMetabolico", 15);
+    if (!perfilMetabolicoId && (perfis?.length > 0) && (isCao || isGato)) {
+      const padrao = perfilPadrao(perfis, {
+        tipoDieta: TIPO_DIETA.GESTACAO,
+        especie: isGato ? ESPECIE.GATO : ESPECIE.CAO,
+        diretriz,
+      });
+      if (padrao) form.setFieldValue("perfilMetabolico", padrao);
     }
-  }, [isCao, isGato, perfilMetabolicoId, perfis, form]);
+  }, [isCao, isGato, perfilMetabolicoId, perfis, form, diretriz]);
 
   return (
     <div className="bg-gray-50 p-4 rounded-md border border-gray-200 mb-4">
@@ -43,7 +52,11 @@ const FormGestacao = ({ form, especie, perfis, loading }) => {
       {isCao && (
         <Alert
           message="Gestação Fase Final (Cadelas)"
-          description="O NRC (2006) sugere que na fase final da gestação (> 4 semanas) seja adicionado um fator extra (26 × Peso) à equação base de manutenção escolhida. Você pode marcar a opção abaixo para forçar essa adição em qualquer momento, caso julgue necessário."
+          description={
+            isFediaf
+              ? "A FEDIAF (2025, Tab. VII-8b) usa 132 × PC^0,75 nas 4 primeiras semanas e soma 26 × PC nas 5 últimas semanas da gestação. Marque a opção abaixo a partir da 5ª semana; ela também pode ser marcada em outro momento, se você julgar necessário."
+              : "O NRC (2006) sugere que na fase final da gestação, a partir da quarta semana após o acasalamento (> 4 semanas), seja adicionado um fator extra (26 × Peso) à equação base de manutenção escolhida. Você pode marcar a opção abaixo para forçar essa adição em qualquer momento, caso julgue necessário."
+          }
           type="info"
           showIcon
           className="mb-4"
@@ -98,7 +111,7 @@ const FormGestacao = ({ form, especie, perfis, loading }) => {
               <LabelComInfo
                 label="Perfil Metabólico"
                 tituloPopover="Perfil Metabólico"
-                conteudoPopover="Permite selecionar um perfil pré-cadastrado. O perfil Gata em Gestação preenche K e P com a recomendação (140 × PC^0,67)."
+                conteudoPopover="Permite selecionar um perfil pré-cadastrado. O perfil Gata em Gestação preenche K e P com a recomendação (140 × PC^0,67). Para a cadela, o perfil de gestação preenche 130 (NRC, 2006) ou 132 (FEDIAF, 2025)."
               />
             }
           >

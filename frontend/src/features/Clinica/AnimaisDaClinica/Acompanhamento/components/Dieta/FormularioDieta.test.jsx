@@ -28,7 +28,9 @@ window.getComputedStyle = () => ({ getPropertyValue: () => "", overflow: "", ove
 const perfis = [
   { value: 4, label: "Cão Ativo (130 × PC^0,75)", tiposDieta: [1, 5], k: 130, p: 0.75, especie: 1 },
   { value: 8, label: "Cão Inativo (95 × PC^0,75)", tiposDieta: [1, 5], k: 95, p: 0.75, especie: 1 },
-  { value: 18, label: "Cão em Emagrecimento", tiposDieta: [5], k: null, p: null, especie: 1 },
+  { value: 18, label: "Cão em Emagrecimento", tiposDieta: [5], k: null, p: null, especie: 1, diretrizes: [1, 2] },
+  { value: 23, label: "Cão com Atividade Baixa (95 × PC^0,75) – FEDIAF (2025)", tiposDieta: [1, 5], k: 95, p: 0.75, especie: 1, diretrizes: [2] },
+  { value: 27, label: "Cão com Tendência à Obesidade (90 × PC^0,75) – FEDIAF (2025)", tiposDieta: [1, 5], k: 90, p: 0.75, especie: 1, diretrizes: [2] },
 ];
 const niveis = [{ value: 2, label: "Moderada", fator: 0.6, percentualPerdaSemanal: 0.015 }];
 
@@ -67,4 +69,35 @@ test("editar o K à mão passa o perfil para o genérico da dieta", async () => 
   fireEvent.change(campoK, { target: { value: "110" } });
 
   await waitFor(() => expect(perfilExibido()).toBe("Cão em Emagrecimento"));
+});
+
+const opcoesDoSelect = async (id) => {
+  fireEvent.mouseDown(document.querySelector(id));
+  await screen.findAllByRole("listbox");
+  return Array.from(document.querySelectorAll(".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option"))
+    .map((o) => o.getAttribute("title"));
+};
+
+test("a diretriz começa em NRC (2006) e a lista mostra só os perfis do NRC", async () => {
+  await renderFormulario();
+
+  expect(document.querySelector("#diretriz").closest(".ant-select").textContent).toContain("NRC (2006)");
+  const opcoes = await opcoesDoSelect("#perfilMetabolico");
+  expect(opcoes).toContain("Cão Inativo (95 × PC^0,75)");
+  expect(opcoes.some((o) => o?.includes("FEDIAF"))).toBe(false);
+});
+
+test("trocar a diretriz para FEDIAF (2025) limpa o perfil, sugere o da FEDIAF e filtra a lista", async () => {
+  await renderFormulario();
+
+  fireEvent.mouseDown(document.querySelector("#diretriz"));
+  await screen.findAllByRole("listbox");
+  fireEvent.click(within(document.body).getAllByText("FEDIAF (2025)").pop());
+
+  // Emagrecimento pela FEDIAF: a sugestão é o perfil de K 95 (atividade baixa), com K e P preenchidos
+  await waitFor(() => expect(perfilExibido()).toBe("Cão com Atividade Baixa (95 × PC^0,75) – FEDIAF (2025)"));
+  expect(document.querySelector("#multiplicadorEnergetico").value).toBe("95,0");
+  const opcoes = await opcoesDoSelect("#perfilMetabolico");
+  expect(opcoes).not.toContain("Cão Inativo (95 × PC^0,75)");
+  expect(opcoes).toContain("Cão com Tendência à Obesidade (90 × PC^0,75) – FEDIAF (2025)");
 });

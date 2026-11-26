@@ -1,4 +1,5 @@
 using backend.Domain.AtendimentoAnimal.Enums;
+using backend.Domain.General.Extensions;
 using backend.Domain.AtendimentoAnimal.Entities;
 using backend.Domain.SaudeAnimal.Entities;
 using backend.Domain.SaudeAnimal.Enums;
@@ -171,7 +172,11 @@ namespace backend.Domain.SaudeAnimal.Services
 
                 ValidarCustomizacaoPerfil(dieta, perfil, multiplicador, potencia, ref descricao);
 
-                switch (animal.Especie)
+                if (dieta.Diretriz == DiretrizNutricional.FEDIAF)
+                {
+                    necessidadeKcal = CalcularCrescimentoFediaf(animal, dieta, PCa, p, multiplicador, potencia, ref descricao);
+                }
+                else switch (animal.Especie)
                 {
                     case EspecieAnimal.Gato:
                         var pesoMetabolicoGato = Math.Pow(PCa, potencia);
@@ -183,6 +188,11 @@ namespace backend.Domain.SaudeAnimal.Services
                         break;
                     default:
                         throw new InvalidOperationException($"Espécie '{animal.Especie}' não suportada para cálculo de crescimento.");
+                }
+
+                if (dieta.Diretriz != DiretrizNutricional.FEDIAF || animal.Especie != EspecieAnimal.Gato)
+                {
+                    dieta.FatorCrescimento = null;
                 }
 
                 // Injeta transparência para Crescimento
@@ -204,6 +214,65 @@ namespace backend.Domain.SaudeAnimal.Services
                 _logger.LogError(ex, "Erro no cálculo de crescimento para o animal ID: {AnimalId}.", animal.Id);
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Crescimento pela FEDIAF (2025).
+        /// Cão (Tab. VII-8b, p. 56; 8 semanas a 1 ano): (254,1 − 135 × r) × PC^0,75, com r = PC atual / PC adulto.
+        /// O K do formulário é o termo constante (254,1); o 135 é fixo.
+        /// Gato (Tab. VII-10, p. 57): manutenção (K × PC^p, 100 × PC^0,67 no perfil) × fator da idade:
+        /// 2,0–2,5 até 4 meses; 1,75–2,0 de 4 a 9 meses; 1,5 de 9 a 12 meses.
+        /// Sem fator informado, usa o centro da faixa da idade. O fator usado fica gravado na dieta.
+        /// </summary>
+        private double CalcularCrescimentoFediaf(Animal animal, Dieta dieta, double pesoAtual, double r, double multiplicador, double potencia, ref string descricao)
+        {
+            switch (animal.Especie)
+            {
+                case EspecieAnimal.Cao:
+                    return (multiplicador - CoeficienteCrescimentoCaoFediaf * r) * Math.Pow(pesoAtual, potencia);
+
+                case EspecieAnimal.Gato:
+                    int meses = IdadeEmMeses(animal.Nascimento, DateTime.Today);
+                    if (meses > 12)
+                    {
+                        throw new InvalidOperationException("O crescimento do gato pela FEDIAF (2025, Tab. VII-10) vale só até 12 meses de idade.");
+                    }
+
+                    double fator = dieta.FatorCrescimento ?? FatorCrescimentoGatoFediaf(meses);
+                    if (fator < 1.5 || fator > 2.5)
+                    {
+                        throw new InvalidOperationException("O fator de crescimento deve estar entre 1,5 e 2,5 (FEDIAF, 2025, Tab. VII-10).");
+                    }
+
+                    dieta.FatorCrescimento = fator;
+                    descricao += $" × fator {fator.ToString("0.###", new System.Globalization.CultureInfo("pt-BR"))}";
+                    return multiplicador * Math.Pow(pesoAtual, potencia) * fator;
+
+                default:
+                    throw new InvalidOperationException($"Espécie '{animal.Especie}' não suportada para cálculo de crescimento.");
+            }
+        }
+
+        /// <summary>Coeficiente de r no crescimento do cão pela FEDIAF (2025, Tab. VII-8b).</summary>
+        public const double CoeficienteCrescimentoCaoFediaf = 135.0;
+
+        /// <summary>
+        /// Centro da faixa do fator de crescimento do gato pela idade (FEDIAF, 2025, Tab. VII-10):
+        /// até 4 meses (2,0 + 2,5) ÷ 2 = 2,25; de 4 a 9 meses (1,75 + 2,0) ÷ 2 = 1,875; de 9 a 12 meses, 1,5.
+        /// </summary>
+        public static double FatorCrescimentoGatoFediaf(int meses) => meses switch
+        {
+            <= 4 => 2.25,
+            <= 9 => 1.875,
+            _ => 1.5,
+        };
+
+        /// <summary>Idade em meses completos na data de referência.</summary>
+        public static int IdadeEmMeses(DateTime nascimento, DateTime referencia)
+        {
+            int meses = (referencia.Year - nascimento.Year) * 12 + referencia.Month - nascimento.Month;
+            if (referencia.Day < nascimento.Day) meses--;
+            return Math.Max(meses, 0);
         }
 
         public double CalcularGestacao(Animal animal, Dieta dieta)
@@ -260,7 +329,7 @@ namespace backend.Domain.SaudeAnimal.Services
                 {
                     necessidadeKcal = multiplicador * Math.Pow(PCa, potencia);
 
-                    // Adiciona + 26 * Peso se a flag for verdadeira (terço final de gestação, 1 a 4 filhotes)
+                    // Adiciona + 26 × PC se a flag for verdadeira: fase final da gestação, a partir da quarta semana após o acasalamento (NRC, 2006)
                     if (dieta.HasAdicionalGestacaoCao)
                     {
                         necessidadeKcal += 26.0 * PCa;
@@ -399,8 +468,7 @@ namespace backend.Domain.SaudeAnimal.Services
             double[] fatores = { 0.75, 0.95, 1.1, 1.2 };
             double fatorL = fatores[Math.Clamp(semana - 1, 0, fatores.Length - 1)];
 
-            int n = Math.Clamp(numeroFilhotes, 0, 4);
-            int m = numeroFilhotes > 4 ? numeroFilhotes - 4 : 0;
+            var (n, m) = FilhotesDaLactacaoCao(numeroFilhotes);
 
             _logger.LogInformation("Valores para Cão: Manutenção: {Manutencao}, Fator Lactação: {FatorL}, n={n}, m={m}.",
                 manutencao, fatorL, n, m);
@@ -447,8 +515,7 @@ namespace backend.Domain.SaudeAnimal.Services
                 double manutencao = multiplicador * Math.Pow(peso, potencia);
                 double[] fatores = { 0.75, 0.95, 1.1, 1.2 };
                 
-                int n = Math.Clamp(numeroFilhotes, 0, 4);
-                int m = numeroFilhotes > 4 ? numeroFilhotes - 4 : 0;
+                var (n, m) = FilhotesDaLactacaoCao(numeroFilhotes);
 
                 for (int s = semanaAtual + 1; s <= 4; s++)
                 {
@@ -459,6 +526,19 @@ namespace backend.Domain.SaudeAnimal.Services
             }
 
             return JsonSerializer.Serialize(previsoes);
+        }
+
+        /// <summary>
+        /// Divide a ninhada da cadela em n (1º ao 4º filhote, 24 × PC × L cada) e m (5º ao 8º, 12 × PC × L cada).
+        /// NRC (2006, p. 37–38 e Tab. 15-7, p. 361): m vai só até o oitavo filhote, porque acima disso a produção
+        /// de leite por filhote não aumenta de forma notável. A FEDIAF (2025, Tab. VII-8b, p. 56) também vai até 8.
+        /// Por isso, com mais de 8 filhotes o valor é igual ao de 8.
+        /// </summary>
+        public static (int n, int m) FilhotesDaLactacaoCao(int numeroFilhotes)
+        {
+            int n = Math.Clamp(numeroFilhotes, 0, 4);
+            int m = Math.Clamp(numeroFilhotes - 4, 0, 4);
+            return (n, m);
         }
 
         public double CalcularEmagrecimento(Animal animal, Dieta dieta)
@@ -585,6 +665,29 @@ namespace backend.Domain.SaudeAnimal.Services
         }
 
         private void ValidarCustomizacaoPerfil(Dieta dieta, PerfilMetabolico? perfil, double multiplicador, double potencia, ref string descricao)
+        {
+            // O perfil escolhido precisa ser da diretriz gravada na dieta (NRC ou FEDIAF).
+            if (perfil.HasValue && !PerfilMetabolicoDados.PertenceA(perfil.Value, dieta.Diretriz))
+            {
+                throw new InvalidOperationException(
+                    $"O perfil metabólico escolhido não pertence à diretriz {dieta.Diretriz.GetDisplayName()}. Escolha um perfil dessa diretriz.");
+            }
+
+            ValidarPerfilEIndicarCustomizacao(dieta, perfil, multiplicador, potencia, ref descricao);
+            descricao = DescricaoComDiretriz(descricao, dieta.Diretriz);
+        }
+
+        /// <summary>
+        /// Garante que a descrição gravada cite a diretriz e o ano. Perfis de uma fonte só já trazem a tabela;
+        /// os genéricos e os customizados recebem "(NRC, 2006)" ou "(FEDIAF, 2025)".
+        /// </summary>
+        public static string DescricaoComDiretriz(string descricao, DiretrizNutricional diretriz)
+        {
+            var (nome, ano) = diretriz == DiretrizNutricional.FEDIAF ? ("FEDIAF", "2025") : ("NRC", "2006");
+            return descricao.Contains(nome) ? descricao : $"{descricao} ({nome}, {ano})";
+        }
+
+        private void ValidarPerfilEIndicarCustomizacao(Dieta dieta, PerfilMetabolico? perfil, double multiplicador, double potencia, ref string descricao)
         {
             if (perfil.HasValue && PerfilMetabolicoDados.Dados.TryGetValue(perfil.Value, out var dados))
             {

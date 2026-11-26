@@ -22,6 +22,9 @@ namespace backend.Domain.SaudeAnimal.DTOs.Dieta
         public double Expoente { get; set; }
         public string PerfilNutricional { get; set; } = string.Empty;
         public PerfilMetabolico? PerfilMetabolico { get; set; }
+        public DiretrizNutricional Diretriz { get; set; }
+        public string DiretrizLabel { get; set; } = string.Empty;
+        public double? FatorCrescimento { get; set; }
         public double? Potencia { get; set; }
         public bool IsCustomizado { get; set; }
         public bool? HasAdicionalGestacaoCao { get; set; }

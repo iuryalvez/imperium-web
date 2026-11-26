@@ -1,5 +1,6 @@
 import React from "react";
 import { colors } from "../../../../../../../theme/colors";
+import { DIRETRIZ } from "../perfisMetabolicos";
 
 const FormulaPreview = ({
   tipoDieta,
@@ -13,7 +14,10 @@ const FormulaPreview = ({
   numeroFilhotes,
   semanaLactacao,
   fatorRestricao,
+  diretriz = DIRETRIZ.NRC,
+  fatorCrescimento,
 }) => {
+  const isFediaf = diretriz === DIRETRIZ.FEDIAF;
   // Parse defaults from perfilMetabolicoLabel (e.g. "Cão Inativo (95 × PC^0,75)")
   let defaultK = "K";
   let defaultP = "P";
@@ -50,6 +54,22 @@ const FormulaPreview = ({
   const renderFormula = () => {
     // Crescimento
     if (tipoDieta === 2) {
+      // FEDIAF (2025): cão, Tab. VII-8b; gato, Tab. VII-10 (manutenção × fator da idade)
+      if (isFediaf && isGato) {
+        const fatorTexto = fatorCrescimento != null ? `${fatorCrescimento}`.replace(".", ",") : "fator";
+        return (
+          <>
+            {kFinal} × ({pesoFormatado}kg)<sup>{pFinal}</sup> × {fatorTexto}
+          </>
+        );
+      }
+      if (isFediaf) {
+        return (
+          <>
+            ({kFinal} − 135 × {pValor}) × ({pesoFormatado}kg)<sup>{pFinal}</sup>
+          </>
+        );
+      }
       if (isGato) {
         return (
           <>
@@ -78,7 +98,8 @@ const FormulaPreview = ({
       }
       
       const nForm = (numeroFilhotes && numeroFilhotes <= 4) ? numeroFilhotes : (numeroFilhotes ? 4 : "n");
-      const mForm = (numeroFilhotes && numeroFilhotes > 4) ? (numeroFilhotes - 4) : (numeroFilhotes ? 0 : "m");
+      // m vai do 5º ao 8º filhote (NRC, 2006, Tab. 15-7): acima de 8, fica em 4.
+      const mForm = (numeroFilhotes && numeroFilhotes > 4) ? Math.min(numeroFilhotes - 4, 4) : (numeroFilhotes ? 0 : "m");
       return (
         <>
           {kFinal} × ({pesoFormatado}kg)<sup>{pFinal}</sup> + ({pesoFormatado}kg × ((24 × {nForm}) + (12 × {mForm})) × {lText})
@@ -140,9 +161,14 @@ const FormulaPreview = ({
       <div className="text-base text-center break-words">
         {renderFormula()}
       </div>
-      {tipoDieta === 2 && (
+      {tipoDieta === 2 && !(isFediaf && isGato) && (
         <div className="mt-2 text-xs text-center opacity-80 font-sans">
-          * <strong>{pFootnote}</strong>
+          * <strong>{isFediaf ? pFootnote.replace("p =", "r =") : pFootnote}</strong>
+        </div>
+      )}
+      {tipoDieta === 2 && isFediaf && isGato && (
+        <div className="mt-2 text-xs text-center opacity-80 font-sans">
+          * O <strong>fator</strong> depende da idade: 2,0–2,5 até 4 meses; 1,75–2,0 de 4 a 9; 1,5 de 9 a 12 (FEDIAF, 2025, Tab. VII-10).
         </div>
       )}
       {tipoDieta === 3 && (

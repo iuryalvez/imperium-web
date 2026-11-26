@@ -2,12 +2,14 @@ import React, { useEffect } from "react";
 import { Form, Row, Col, Select, InputNumber, Radio, Alert } from "antd";
 import LabelComInfo from "../../../../../../../components/atoms/LabelComInfo";
 import FormulaPreview from "./FormulaPreview";
+import { DIRETRIZ, ESPECIE, PERFIL_SUGERIDO_EMAGRECIMENTO } from "../perfisMetabolicos";
 
-export const PERFIL_SUGERIDO_CAO = 8; // Cão Inativo (95 × PC^0,75)
-export const PERFIL_SUGERIDO_GATO = 2; // Gato Doméstico - Magro ou Ideal (100 × PC^0,67)
+// NRC (2006): Cão Inativo (95 × PC^0,75) e Gato Doméstico Magro ou Ideal (100 × PC^0,67).
+export const PERFIL_SUGERIDO_CAO = PERFIL_SUGERIDO_EMAGRECIMENTO[DIRETRIZ.NRC][ESPECIE.CAO];
+export const PERFIL_SUGERIDO_GATO = PERFIL_SUGERIDO_EMAGRECIMENTO[DIRETRIZ.NRC][ESPECIE.GATO];
 export const LIMITE_PERDA_RECOMENDADA_GATO = 1; // % do peso inicial por semana
 
-const FormEmagrecimento = ({ form, especie, perfis, loading, niveisRestricao, pesoAtual }) => {
+const FormEmagrecimento = ({ form, especie, perfis, loading, niveisRestricao, pesoAtual, diretriz = DIRETRIZ.NRC }) => {
   const isGato = especie === 2 || String(especie).toLowerCase() === "gato";
   // eslint-disable-next-line
   const isCao = especie === 1 || String(especie).toLowerCase() === "cao";
@@ -21,13 +23,15 @@ const FormEmagrecimento = ({ form, especie, perfis, loading, niveisRestricao, pe
   
   const perfilSelecionado = perfisParaExibir.find((p) => p.value === perfilMetabolicoId);
 
-  // Perfil base sugerido: Cão Inativo (8), para a energia ficar perto da faixa observada pela AAHA,
-  // e Gato Doméstico Magro ou Ideal (2), porque a energia é calculada sobre o peso alvo (um peso ideal).
+  // Perfil base sugerido: cão com K 95 (Inativo no NRC; Atividade Baixa na FEDIAF), para a energia ficar perto
+  // da faixa observada pela AAHA, e gato com K 100 (Magro ou Ideal no NRC; Ativo na FEDIAF), porque a energia
+  // é calculada sobre o peso alvo (um peso ideal).
   useEffect(() => {
     if (!perfilMetabolicoId && perfisParaExibir.length > 0) {
-      form.setFieldValue("perfilMetabolico", isGato ? PERFIL_SUGERIDO_GATO : PERFIL_SUGERIDO_CAO);
+      const sugeridos = PERFIL_SUGERIDO_EMAGRECIMENTO[diretriz] || PERFIL_SUGERIDO_EMAGRECIMENTO[DIRETRIZ.NRC];
+      form.setFieldValue("perfilMetabolico", sugeridos[isGato ? ESPECIE.GATO : ESPECIE.CAO]);
     }
-  }, [isGato, perfilMetabolicoId, perfisParaExibir.length, form]);
+  }, [isGato, perfilMetabolicoId, perfisParaExibir.length, form, diretriz]);
 
   const nivelSelecionado = niveisRestricao?.find((n) => n.value === nivelRestricaoWatch);
   const perdaAcimaDoRecomendadoGato =
@@ -48,8 +52,8 @@ const FormEmagrecimento = ({ form, especie, perfis, loading, niveisRestricao, pe
                 label="Perfil Metabólico Base"
                 tituloPopover="Perfil Metabólico Base"
                 conteudoPopover={isGato
-                  ? "Perfil de manutenção usado como base. A sugestão é o gato magro ou ideal (100 × PC^0,67), porque a energia é calculada sobre o peso alvo. O cálculo aplica a restrição sobre essa energia."
-                  : "Perfil de manutenção usado como base. A sugestão é o cão inativo (95 × PC^0,75): com perfis mais ativos, a energia fica acima da média observada em cães que emagreceram (AAHA, 2021). O cálculo aplica a restrição sobre essa energia."}
+                  ? "Perfil de manutenção usado como base. A sugestão é K 100 × PC^0,67 (gato magro ou ideal no NRC; gato ativo na FEDIAF), porque a energia é calculada sobre o peso alvo. O cálculo aplica a restrição sobre essa energia."
+                  : "Perfil de manutenção usado como base. A sugestão é K 95 × PC^0,75 (cão inativo no NRC; atividade baixa na FEDIAF): com perfis mais ativos, a energia fica acima da média observada em cães que emagreceram (AAHA, 2021). O cálculo aplica a restrição sobre essa energia (Guimarães e Tudury, 2006)."}
               />
             }
             rules={[{ required: true, message: "Obrigatório" }]}
@@ -81,7 +85,7 @@ const FormEmagrecimento = ({ form, especie, perfis, loading, niveisRestricao, pe
                 placeholder="Ex: 100"
                 style={{ width: "100%" }}
                 min={1}
-                max={1000}
+                max={1300}
                 step={0.5}
                 decimalSeparator=","
               />

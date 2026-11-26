@@ -274,10 +274,14 @@ const DetalhesDieta = ({ dieta, isGato, onRegistrarPeso, onRemoverPeso }) => {
             <span>Perfil Metabólico</span>
           </div>
 
-          <div className="flex items-center gap-2 mb-3">
+          <div className="flex items-center gap-2 mb-3 flex-wrap">
             <Text className="block text-sm text-gray-700 font-medium">
               {dieta.perfilNutricional || "Cálculo padrão baseado na literatura"}
             </Text>
+            {dieta.diretrizLabel && <Tag className="m-0">Diretriz: {dieta.diretrizLabel}</Tag>}
+            {dieta.fatorCrescimento != null && (
+              <Tag className="m-0">Fator de crescimento: {`${dieta.fatorCrescimento}`.replace(".", ",")}</Tag>
+            )}
           </div>
 
           <div className="pt-2 border-t border-gray-200 mt-2">
@@ -294,6 +298,8 @@ const DetalhesDieta = ({ dieta, isGato, onRegistrarPeso, onRemoverPeso }) => {
               numeroFilhotes={dieta.numeroFilhotes}
               semanaLactacao={dieta.semanaLactacao}
               fatorRestricao={dieta.fatorRestricao}
+              diretriz={dieta.diretriz}
+              fatorCrescimento={dieta.fatorCrescimento}
             />
           </div>
         </div>
