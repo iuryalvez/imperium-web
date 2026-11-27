@@ -14,6 +14,7 @@ import ListaConsultasCards from "./components/ListaConsultasCards";
 import FormularioDieta from "./components/Dieta/FormularioDieta";
 import DetalhesDieta from "./components/Dieta/DetalhesDieta";
 import FichaGeralAnimal from "./components/FichaGeralAnimal";
+import CartaoEvolucao from "./components/Evolucao/CartaoEvolucao";
 import BotaoExportar from "./exportacao/BotaoExportar";
 import ModalPadrao from "../../../../components/modal/ModalPadrao";
 import PaginaPadrao from "../../../../components/layout/PaginaPadrao";
@@ -121,7 +122,9 @@ const Acompanhamento = () => {
       {/* >= xl: ficha numa coluna lateral fixa (resumo sempre à vista) e consultas na principal.
           Abaixo de xl: uma coluna só, ficha em cima (com a sidebar expandida, em lg não cabem os botões da dieta). */}
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] gap-6 items-start">
-        <div className="xl:sticky xl:top-0">
+        {/* A lateral sticky não pode passar da altura visível (cabeçalho 64 px + rodapé + padding ≈ 145 px):
+            em tela baixa ela rola sozinha, senão o fim do cartão "Evolução" ficaria fora de alcance. */}
+        <div className="xl:sticky xl:top-0 xl:max-h-[calc(100dvh-145px)] xl:overflow-y-auto flex flex-col gap-6">
           <FichaGeralAnimal
             data={historico}
             avaliacaoRecente={avaliacaoMaisRecente}
@@ -129,6 +132,8 @@ const Acompanhamento = () => {
             onOpenDieta={handleOpenModalVisualizarDieta}
             onEditAnimal={pode("gerenciaAnimais") ? handleOpenEditAnimalModal : undefined}
           />
+          {/* Evolução do ECC e do peso (RF70): só leitura, todos os perfis que veem o acompanhamento */}
+          <CartaoEvolucao historico={historico} />
         </div>
 
         <section className="flex flex-col gap-4 min-w-0">

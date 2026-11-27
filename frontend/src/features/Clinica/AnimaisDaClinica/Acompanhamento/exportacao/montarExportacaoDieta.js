@@ -200,6 +200,7 @@ export const montarExportacaoDieta = (historico, consulta, dieta) => {
     grafico = {
       tipo: "peso",
       titulo: "Evolução do peso: previsto x real",
+      aba: "Gráfico",
       unidade: "kg",
       pontos,
       series: [
@@ -213,10 +214,22 @@ export const montarExportacaoDieta = (historico, consulta, dieta) => {
     grafico = {
       tipo: "energia",
       titulo: "Energia por semana de lactação",
+      aba: "Gráfico",
       unidade: "kcal/dia",
       pontos: previsoes.map((p) => ({ rotulo: `S${p.semana}`, kcal: p.kcal })),
       series: [{ chave: "kcal", nome: "Energia (kcal/dia)", cor: colors.verde.medio }],
       referencia: null,
+    };
+  }
+
+  // Tabela da série na aba do gráfico no Excel
+  if (grafico) {
+    grafico.tabela = {
+      colunas: [
+        { titulo: "Semana", chave: "rotulo" },
+        ...grafico.series.map((s) => ({ titulo: `${s.nome} (${grafico.unidade})`, chave: s.chave, tipo: "numero", casas: 2 })),
+      ],
+      linhas: grafico.pontos,
     };
   }
 
@@ -235,6 +248,6 @@ export const montarExportacaoDieta = (historico, consulta, dieta) => {
     formula,
     previsao: { colunas: colunasPrevisao, linhas: linhasPrevisao },
     pesagens: { colunas: colunasPesagens, linhas: pesagens },
-    grafico,
+    graficos: grafico ? [grafico] : [],
   };
 };

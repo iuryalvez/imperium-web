@@ -91,9 +91,10 @@ const escreverTabela = (wb, nome, { colunas, linhas }) => {
 };
 
 /** Aba "Gráfico" com a imagem PNG e os dados da série logo abaixo. */
-const escreverGrafico = (wb, titulo, imagem, serie) => {
-  const aba = wb.addWorksheet("Gráfico");
-  aba.addRow([titulo]).font = { bold: true, size: 12, color: { argb: COR_TITULO } };
+const escreverGrafico = (wb, grafico, imagem) => {
+  const serie = grafico.tabela;
+  const aba = wb.addWorksheet(grafico.aba || "Gráfico");
+  aba.addRow([grafico.titulo]).font = { bold: true, size: 12, color: { argb: COR_TITULO } };
   const largura = 720;
   let linhaDados = 3;
   if (imagem?.dataUrl) {
@@ -128,12 +129,12 @@ const novaPlanilha = (ExcelJS, cabecalho) => {
 };
 
 /**
- * Planilha do animal: abas Animal, Tutores, Avaliações e Gráfico.
+ * Planilha do animal: abas Animal, Tutores, Avaliações e uma por gráfico (Gráfico peso, Gráfico ECC).
  * @param {object} conteudo - de montarExportacaoAnimal.
  * @param {object} cabecalho - de montarCabecalho.
- * @param {{dataUrl, largura, altura}|null} graficoPeso
+ * @param {Array<{dataUrl, largura, altura}|null>} imagens - PNG de cada gráfico de `conteudo.graficos`, na mesma ordem.
  */
-export const montarPlanilhaAnimal = async (conteudo, cabecalho, graficoPeso) => {
+export const montarPlanilhaAnimal = async (conteudo, cabecalho, imagens = []) => {
   const ExcelJS = await carregarExcelJS();
   const wb = novaPlanilha(ExcelJS, cabecalho);
 
@@ -143,16 +144,7 @@ export const montarPlanilhaAnimal = async (conteudo, cabecalho, graficoPeso) => 
 
   escreverTabela(wb, "Tutores", conteudo.tutores);
   escreverTabela(wb, "Avaliações", conteudo.avaliacoes);
-  if (conteudo.grafico) {
-    escreverGrafico(wb, conteudo.grafico.titulo, graficoPeso, {
-      colunas: [
-        { titulo: "Data", chave: "rotulo" },
-        { titulo: "Peso (kg)", chave: "peso", tipo: "numero", casas: 2 },
-        { titulo: "Peso ideal (kg)", chave: "pesoIdeal", tipo: "numero", casas: 2 },
-      ],
-      linhas: conteudo.seriePeso,
-    });
-  }
+  (conteudo.graficos || []).forEach((g, i) => escreverGrafico(wb, g, imagens[i]));
   return wb;
 };
 
@@ -160,9 +152,9 @@ export const montarPlanilhaAnimal = async (conteudo, cabecalho, graficoPeso) => 
  * Planilha da dieta: abas Dieta (paciente, plano, cálculo e fórmula), Previsão semanal, Pesagens e Gráfico.
  * @param {object} conteudo - de montarExportacaoDieta.
  * @param {object} cabecalho - de montarCabecalho.
- * @param {{dataUrl, largura, altura}|null} graficoSemanal
+ * @param {Array<{dataUrl, largura, altura}|null>} imagens - PNG do gráfico semanal (lista com um ou nenhum).
  */
-export const montarPlanilhaDieta = async (conteudo, cabecalho, graficoSemanal) => {
+export const montarPlanilhaDieta = async (conteudo, cabecalho, imagens = []) => {
   const ExcelJS = await carregarExcelJS();
   const wb = novaPlanilha(ExcelJS, cabecalho);
 
@@ -179,15 +171,7 @@ export const montarPlanilhaDieta = async (conteudo, cabecalho, graficoSemanal) =
 
   if (conteudo.previsao.linhas.length > 0) escreverTabela(wb, "Previsão semanal", conteudo.previsao);
   if (conteudo.pesagens.linhas.length > 0) escreverTabela(wb, "Pesagens", conteudo.pesagens);
-  if (conteudo.grafico) {
-    escreverGrafico(wb, conteudo.grafico.titulo, graficoSemanal, {
-      colunas: [
-        { titulo: "Semana", chave: "rotulo" },
-        ...conteudo.grafico.series.map((s) => ({ titulo: `${s.nome} (${conteudo.grafico.unidade})`, chave: s.chave, tipo: "numero", casas: 2 })),
-      ],
-      linhas: conteudo.grafico.pontos,
-    });
-  }
+  (conteudo.graficos || []).forEach((g, i) => escreverGrafico(wb, g, imagens[i]));
   return wb;
 };
 

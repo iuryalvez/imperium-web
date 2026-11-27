@@ -1,7 +1,8 @@
-import { formatarDataBR, simNao } from "./formatacaoExportacao";
-import { rotuloEcc, rotuloEspecie, rotuloGrauAtividade, rotuloReprodutivo, rotuloSexo } from "./rotulosExportacao";
+import { simNao } from "./formatacaoExportacao";
+import { ehGato, rotuloEcc, rotuloEspecie, rotuloGrauAtividade, rotuloReprodutivo, rotuloSexo } from "./rotulosExportacao";
 import { formatarTelefone } from "../../../../../utils/formatters";
 import { colors } from "../../../../../theme/colors";
+import { MINIMO_PONTOS_EVOLUCAO, faixaIdealEcc, montarSeriesEvolucao } from "../components/Evolucao/seriesEvolucao";
 
 /**
  * Conteúdo da exportação do animal (PDF e Excel), a partir do historico-completo.
@@ -70,30 +71,63 @@ export const montarExportacaoAnimal = (historico) => {
     { titulo: "Profissional", chave: "profissional" },
   ];
 
-  // Série do gráfico em ordem cronológica
-  const seriePeso = [...avaliadas].reverse().map((c) => ({
-    rotulo: formatarDataBR(c.dataConsulta),
-    peso: c.avaliacao.peso,
-    pesoIdeal: c.avaliacao.pesoIdeal ?? null,
-  }));
+  // Gráficos de evolução do peso e do ECC, com a mesma série da tela (eixo proporcional à data).
+  // Cada um só entra com duas ou mais avaliações: com uma, seria um ponto solto.
+  const series = montarSeriesEvolucao(animal);
+  const graficos = [];
 
-  // Com uma avaliação só o gráfico seria um ponto solto: entra a partir de duas
-  const grafico =
-    seriePeso.length >= 2
-      ? {
-          tipo: "peso",
-          titulo: "Evolução do peso nas avaliações",
-          unidade: "kg",
-          pontos: seriePeso,
-          series: [
-            { chave: "peso", nome: "Peso", cor: colors.grafico.real },
-            ...(seriePeso.some((s) => s.pesoIdeal != null)
-              ? [{ chave: "pesoIdeal", nome: "Peso ideal", cor: colors.grafico.alvo, tracejado: true }]
-              : []),
-          ],
-          referencia: null,
-        }
-      : null;
+  if (series.peso.length >= MINIMO_PONTOS_EVOLUCAO) {
+    const temPesoIdeal = series.peso.some((s) => s.pesoIdeal != null);
+    graficos.push({
+      tipo: "peso",
+      titulo: "Evolução do peso nas avaliações",
+      aba: "Gráfico peso",
+      unidade: "kg",
+      eixoX: "data",
+      pontos: series.peso,
+      series: [
+        { chave: "peso", nome: "Peso", cor: colors.grafico.real },
+        ...(temPesoIdeal ? [{ chave: "pesoIdeal", nome: "Peso ideal", cor: colors.grafico.alvo, tracejado: true }] : []),
+      ],
+      referencia: null,
+      tabela: {
+        colunas: [
+          { titulo: "Data", chave: "data", tipo: "data" },
+          { titulo: "Peso (kg)", chave: "peso", tipo: "numero", casas: 2 },
+          { titulo: "Peso ideal (kg)", chave: "pesoIdeal", tipo: "numero", casas: 2 },
+        ],
+        linhas: series.peso,
+      },
+    });
+  }
+
+  if (series.ecc.length >= MINIMO_PONTOS_EVOLUCAO) {
+    graficos.push({
+      tipo: "ecc",
+      titulo: "Evolução do escore de condição corporal (ECC)",
+      aba: "Gráfico ECC",
+      unidade: "ECC",
+      eixoX: "data",
+      pontos: series.ecc,
+      series: [{ chave: "ecc", nome: "ECC", cor: colors.grafico.real, linear: true }],
+      referencia: null,
+      dominioY: [1, 9],
+      ticksY: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      faixa: {
+        ...faixaIdealEcc(especie),
+        rotulo: `Faixa ideal (${ehGato(especie) ? "5" : "4 e 5"}, WSAVA)`,
+        cor: colors.ecc.ideal,
+      },
+      tabela: {
+        colunas: [
+          { titulo: "Data", chave: "data", tipo: "data" },
+          { titulo: "ECC", chave: "ecc", tipo: "numero", casas: 0 },
+          { titulo: "Classificação", chave: "rotulo" },
+        ],
+        linhas: series.ecc,
+      },
+    });
+  }
 
   return {
     nomeAnimal: animal.nome || "",
@@ -101,7 +135,6 @@ export const montarExportacaoAnimal = (historico) => {
     cadastro,
     tutores: { colunas: colunasTutores, linhas: tutores },
     avaliacoes: { colunas: colunasAvaliacoes, linhas: avaliacoes },
-    seriePeso,
-    grafico,
+    graficos,
   };
 };

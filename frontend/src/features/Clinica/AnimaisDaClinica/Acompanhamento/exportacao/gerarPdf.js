@@ -250,6 +250,11 @@ const desenharSecaoComGrafico = (p, titulo, imagem) => {
   p.y += altura + 4;
 };
 
+/** Uma seção por gráfico; o gráfico sem imagem (falhou ao desenhar) fica de fora. */
+const desenharGraficos = (p, graficos = [], imagens = []) => {
+  graficos.forEach((g, i) => desenharSecaoComGrafico(p, g.titulo, imagens[i]));
+};
+
 /** Destaque da quantidade diária na orientação ao tutor. */
 const desenharDestaque = (p, texto) => {
   const { doc } = p;
@@ -278,12 +283,12 @@ const textoQuantidade = (conteudo) => {
 };
 
 /**
- * PDF do animal: cadastro, tutores, avaliações e gráfico de evolução do peso.
+ * PDF do animal: cadastro, tutores, avaliações e gráficos de evolução do peso e do ECC.
  * @param {object} conteudo - de montarExportacaoAnimal.
  * @param {object} cabecalho - de montarCabecalho (+ logo opcional).
- * @param {{dataUrl, largura, altura}|null} graficoPeso - PNG do gráfico.
+ * @param {Array<{dataUrl, largura, altura}|null>} imagens - PNG de cada gráfico de `conteudo.graficos`, na mesma ordem.
  */
-export const montarPdfAnimal = async (conteudo, cabecalho, graficoPeso) => {
+export const montarPdfAnimal = async (conteudo, cabecalho, imagens = []) => {
   const { jsPDF, autoTable } = await carregarBibliotecas();
   const p = criarPagina(jsPDF, autoTable);
 
@@ -294,9 +299,7 @@ export const montarPdfAnimal = async (conteudo, cabecalho, graficoPeso) => {
   desenharTabela(p, conteudo.tutores);
   desenharSecao(p, "Avaliações");
   desenharTabela(p, conteudo.avaliacoes);
-  if (conteudo.grafico) {
-    desenharSecaoComGrafico(p, conteudo.grafico.titulo, graficoPeso);
-  }
+  desenharGraficos(p, conteudo.graficos, imagens);
 
   desenharMolduras(p, cabecalho, conteudo.titulo);
   return p.doc;
@@ -306,9 +309,9 @@ export const montarPdfAnimal = async (conteudo, cabecalho, graficoPeso) => {
  * PDF da dieta: página 1 com a orientação ao tutor; depois o anexo técnico.
  * @param {object} conteudo - de montarExportacaoDieta.
  * @param {object} cabecalho - de montarCabecalho (+ logo opcional).
- * @param {{dataUrl, largura, altura}|null} graficoSemanal - PNG do gráfico semanal.
+ * @param {Array<{dataUrl, largura, altura}|null>} imagens - PNG do gráfico semanal (lista com um ou nenhum).
  */
-export const montarPdfDieta = async (conteudo, cabecalho, graficoSemanal) => {
+export const montarPdfDieta = async (conteudo, cabecalho, imagens = []) => {
   const { jsPDF, autoTable } = await carregarBibliotecas();
   const p = criarPagina(jsPDF, autoTable);
 
@@ -319,9 +322,7 @@ export const montarPdfDieta = async (conteudo, cabecalho, graficoSemanal) => {
   desenharSecao(p, "Plano alimentar");
   desenharDestaque(p, textoQuantidade(conteudo));
   desenharCampos(p, conteudo.orientacao, { pares: true });
-  if (conteudo.grafico) {
-    desenharSecaoComGrafico(p, conteudo.grafico.titulo, graficoSemanal);
-  }
+  desenharGraficos(p, conteudo.graficos, imagens);
   if (conteudo.observacoes) {
     desenharSecao(p, "Observações");
     desenharParagrafo(p, conteudo.observacoes);

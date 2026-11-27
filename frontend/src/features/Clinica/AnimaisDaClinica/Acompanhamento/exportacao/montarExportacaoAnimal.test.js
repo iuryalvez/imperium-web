@@ -61,21 +61,49 @@ describe("montarExportacaoAnimal", () => {
     expect(avaliacoes.linhas[0].reprodutivo).toBe("Gestante (semana 5)");
   });
 
-  it("gráfico do peso em ordem cronológica, com peso e peso ideal", () => {
-    const { grafico } = montarExportacaoAnimal(historico);
+  it("gráficos do peso e do ECC em ordem cronológica, com eixo por data", () => {
+    const { graficos } = montarExportacaoAnimal(historico);
+    const [peso, ecc] = graficos;
 
-    expect(grafico.pontos).toEqual([
-      { rotulo: "01/10/2026", peso: 31, pesoIdeal: 24 },
-      { rotulo: "01/11/2026", peso: 30, pesoIdeal: 24 },
+    expect(graficos.map((g) => g.aba)).toEqual(["Gráfico peso", "Gráfico ECC"]);
+    expect(peso.eixoX).toBe("data");
+    expect(peso.pontos.map((p) => [p.data, p.peso, p.pesoIdeal])).toEqual([
+      ["2026-10-01T10:00:00", 31, 24],
+      ["2026-11-01T10:00:00", 30, 24],
     ]);
-    expect(grafico.series.map((s) => s.chave)).toEqual(["peso", "pesoIdeal"]);
+    expect(peso.pontos[0].x).toBeLessThan(peso.pontos[1].x);
+    expect(peso.series.map((s) => s.chave)).toEqual(["peso", "pesoIdeal"]);
+    expect(peso.tabela.colunas.map((c) => c.chave)).toEqual(["data", "peso", "pesoIdeal"]);
+  });
+
+  it("o gráfico do ECC tem eixo de 1 a 9, a faixa ideal do cão e o rótulo da classe", () => {
+    const ecc = montarExportacaoAnimal(historico).graficos[1];
+
+    expect(ecc.dominioY).toEqual([1, 9]);
+    expect(ecc.faixa).toEqual(expect.objectContaining({ y1: 3.5, y2: 5.5, rotulo: "Faixa ideal (4 e 5, WSAVA)" }));
+    expect(ecc.pontos.map((p) => p.rotulo)).toEqual(["8 - Obesidade", "7 - Sobrepeso"]);
+    expect(ecc.tabela.colunas.map((c) => c.chave)).toEqual(["data", "ecc", "rotulo"]);
+  });
+
+  it("no gato a faixa ideal é só o 5", () => {
+    const ecc = montarExportacaoAnimal({ ...historico, especie: "Gato" }).graficos[1];
+
+    expect(ecc.faixa).toEqual(expect.objectContaining({ y1: 4.5, y2: 5.5, rotulo: "Faixa ideal (5, WSAVA)" }));
+  });
+
+  it("cão com avaliação sem ECC: o peso entra e o ECC fica de fora com menos de dois pontos", () => {
+    const semEcc = {
+      ...historico,
+      consultas: historico.consultas.map((c) =>
+        c.id === 1 ? { ...c, avaliacao: { ...c.avaliacao, condicaoCorporal: null } } : c
+      ),
+    };
+
+    expect(montarExportacaoAnimal(semEcc).graficos.map((g) => g.tipo)).toEqual(["peso"]);
   });
 
   it("com uma avaliação só não há gráfico", () => {
-    const conteudo = montarExportacaoAnimal(historicoUmaAvaliacao);
-
-    expect(conteudo.seriePeso).toHaveLength(1);
-    expect(conteudo.grafico).toBeNull();
+    expect(montarExportacaoAnimal(historicoUmaAvaliacao).graficos).toEqual([]);
   });
 
   it("animal sem consultas gera tabelas vazias sem quebrar", () => {
@@ -83,6 +111,6 @@ describe("montarExportacaoAnimal", () => {
 
     expect(conteudo.avaliacoes.linhas).toEqual([]);
     expect(conteudo.tutores.linhas).toEqual([]);
-    expect(conteudo.grafico).toBeNull();
+    expect(conteudo.graficos).toEqual([]);
   });
 });

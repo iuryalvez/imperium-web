@@ -59,13 +59,16 @@ export const useExportacao = (historico) => {
       try {
         const cabecalho = await obterCabecalho();
         const conteudo = montar();
-        let grafico = null;
-        try {
-          grafico = conteudo.grafico ? await renderizarGraficoPng(conteudo.grafico) : null;
-        } catch {
-          grafico = null; // sem o gráfico, o arquivo sai com os dados
+        // Um PNG por gráfico, na mesma ordem; se um falhar, o arquivo sai sem ele (com os dados)
+        const imagens = [];
+        for (const grafico of conteudo.graficos || []) {
+          try {
+            imagens.push(await renderizarGraficoPng(grafico));
+          } catch {
+            imagens.push(null);
+          }
         }
-        const blob = await GERADORES[tipo][formato](conteudo, cabecalho, grafico);
+        const blob = await GERADORES[tipo][formato](conteudo, cabecalho, imagens);
         baixarArquivo(blob, nomeArquivoExportacao(tipo, conteudo.nomeAnimal, complementoNome, formato));
       } catch (erro) {
         console.error("Erro ao gerar o arquivo de exportação:", erro);

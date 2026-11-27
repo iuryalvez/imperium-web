@@ -59,11 +59,11 @@ describe("montarExportacaoDieta: emagrecimento", () => {
   });
 
   it("gráfico previsto x real começa no peso inicial e tem o alvo", () => {
-    expect(conteudo.grafico.tipo).toBe("peso");
-    expect(conteudo.grafico.pontos.map((p) => p.rotulo)).toEqual(["Início", "S1", "S2", "S3"]);
-    expect(conteudo.grafico.pontos[1]).toEqual({ rotulo: "S1", estimado: 29.55, real: 29.6 });
-    expect(conteudo.grafico.pontos[3].real).toBeNull();
-    expect(conteudo.grafico.referencia).toEqual({ valor: 24, rotulo: "Alvo" });
+    expect(conteudo.graficos[0].tipo).toBe("peso");
+    expect(conteudo.graficos[0].pontos.map((p) => p.rotulo)).toEqual(["Início", "S1", "S2", "S3"]);
+    expect(conteudo.graficos[0].pontos[1]).toEqual({ rotulo: "S1", estimado: 29.55, real: 29.6 });
+    expect(conteudo.graficos[0].pontos[3].real).toBeNull();
+    expect(conteudo.graficos[0].referencia).toEqual({ valor: 24, rotulo: "Alvo" });
   });
 });
 
@@ -77,8 +77,8 @@ describe("montarExportacaoDieta: lactação", () => {
   });
 
   it("gráfico de energia por semana", () => {
-    expect(conteudo.grafico.tipo).toBe("energia");
-    expect(conteudo.grafico.pontos).toEqual([
+    expect(conteudo.graficos[0].tipo).toBe("energia");
+    expect(conteudo.graficos[0].pontos).toEqual([
       { rotulo: "S3", kcal: 2200 },
       { rotulo: "S4", kcal: 2400 },
     ]);
@@ -88,7 +88,7 @@ describe("montarExportacaoDieta: lactação", () => {
     const ultimaSemana = { ...dietaLactacao, previsoesJson: JSON.stringify([{ semana: 4, kcal: 2400 }]) };
     const unica = montarExportacaoDieta({ ...historico, sexo: "Femea" }, consultaLactacao, ultimaSemana);
     expect(unica.previsao.linhas).toHaveLength(1);
-    expect(unica.grafico).toBeNull();
+    expect(unica.graficos).toEqual([]);
   });
 
   it("campos de lactação no anexo e fórmula com os filhotes", () => {
@@ -110,7 +110,7 @@ describe("montarExportacaoDieta: manutenção sem ração", () => {
   it("sem previsão semanal, sem pesagens e sem gráfico", () => {
     expect(conteudo.previsao.linhas).toEqual([]);
     expect(conteudo.pesagens.linhas).toEqual([]);
-    expect(conteudo.grafico).toBeNull();
+    expect(conteudo.graficos).toEqual([]);
   });
 
   it("marca os valores alterados pelo profissional e escreve K e potência com vírgula", () => {

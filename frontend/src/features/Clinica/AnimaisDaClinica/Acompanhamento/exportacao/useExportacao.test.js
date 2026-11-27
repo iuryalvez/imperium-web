@@ -43,13 +43,15 @@ describe("useExportacao", () => {
     await act(() => result.current.exportarAnimal("pdf"));
 
     expect(gerarPdfAnimal).toHaveBeenCalledTimes(1);
-    const [conteudo, cabecalho, grafico] = gerarPdfAnimal.mock.calls[0];
+    const [conteudo, cabecalho, imagens] = gerarPdfAnimal.mock.calls[0];
     expect(conteudo.titulo).toBe("Ficha do animal: Rex Júnior");
     expect(cabecalho.nomeClinica).toBe("Vet Fictícia");
     expect(cabecalho.contato[0]).toBe("CNPJ 11.222.333/0001-81");
     expect(cabecalho.geradoPor).toBe("Iury Teste");
     expect(cabecalho.logo).toBe(LOGO);
-    expect(grafico).toBe(PNG);
+    // Um PNG por gráfico (peso e ECC), na ordem de conteudo.graficos
+    expect(renderizarGraficoPng).toHaveBeenCalledTimes(2);
+    expect(imagens).toEqual([PNG, PNG]);
     expect(baixarArquivo).toHaveBeenCalledWith(BLOB, `animal_rex_junior_${hoje()}.pdf`);
     expect(result.current.exportando).toBeNull();
   });
@@ -115,7 +117,7 @@ describe("useExportacao", () => {
 
     await act(() => result.current.exportarAnimal("pdf"));
 
-    expect(gerarPdfAnimal.mock.calls[0][2]).toBeNull();
+    expect(gerarPdfAnimal.mock.calls[0][2]).toEqual([null, null]);
     expect(baixarArquivo).toHaveBeenCalled();
   });
 

@@ -41,7 +41,7 @@ const linhaDoCampo = (aba, rotulo) => {
 describe("Excel da dieta", () => {
   let wb;
   beforeAll(async () => {
-    wb = await reler(await montarPlanilhaDieta(montarExportacaoDieta(historico, consulta, dietaEmagrecimento), cabecalho, IMAGEM));
+    wb = await reler(await montarPlanilhaDieta(montarExportacaoDieta(historico, consulta, dietaEmagrecimento), cabecalho, [IMAGEM]));
   });
 
   it("tem as abas da dieta, da previsão, das pesagens e do gráfico", () => {
@@ -95,21 +95,32 @@ describe("Excel da dieta", () => {
 });
 
 describe("Excel do animal", () => {
-  it("tem Animal, Tutores, Avaliações e Gráfico; as avaliações têm data e peso numéricos", async () => {
-    const wb = await reler(await montarPlanilhaAnimal(montarExportacaoAnimal(historico), cabecalho, IMAGEM));
-    expect(wb.worksheets.map((a) => a.name)).toEqual(["Animal", "Tutores", "Avaliações", "Gráfico"]);
+  it("tem Animal, Tutores, Avaliações e os gráficos de peso e ECC; as avaliações têm data e peso numéricos", async () => {
+    const wb = await reler(await montarPlanilhaAnimal(montarExportacaoAnimal(historico), cabecalho, [IMAGEM, IMAGEM]));
+    expect(wb.worksheets.map((a) => a.name)).toEqual(["Animal", "Tutores", "Avaliações", "Gráfico peso", "Gráfico ECC"]);
+    expect(wb.model.media).toHaveLength(2);
     const linha = wb.getWorksheet("Avaliações").getRow(2);
     expect(linha.getCell(1).value).toBeInstanceOf(Date);
     expect(linha.getCell(2).value).toBe(30);
   });
 
+  it("a aba Gráfico ECC tem a data, o escore e a classificação de cada avaliação", async () => {
+    const wb = await reler(await montarPlanilhaAnimal(montarExportacaoAnimal(historico), cabecalho, [IMAGEM, IMAGEM]));
+    const linhas = [];
+    wb.getWorksheet("Gráfico ECC").eachRow((l) => linhas.push([l.getCell(1).value, l.getCell(2).value, l.getCell(3).value]));
+    const cabecalhoTabela = linhas.findIndex((l) => l[0] === "Data");
+    expect(linhas[cabecalhoTabela]).toEqual(["Data", "ECC", "Classificação"]);
+    expect(linhas[cabecalhoTabela + 1][0]).toBeInstanceOf(Date);
+    expect(linhas[cabecalhoTabela + 1].slice(1)).toEqual([8, "8 - Obesidade"]);
+  });
+
   it("com uma avaliação só não cria a aba Gráfico", async () => {
-    const wb = await reler(await montarPlanilhaAnimal(montarExportacaoAnimal(historicoUmaAvaliacao), cabecalho, null));
+    const wb = await reler(await montarPlanilhaAnimal(montarExportacaoAnimal(historicoUmaAvaliacao), cabecalho, []));
     expect(wb.worksheets.map((a) => a.name)).toEqual(["Animal", "Tutores", "Avaliações"]);
   });
 
   it("dieta de manutenção sem previsão gera só a aba Dieta", async () => {
-    const wb = await reler(await montarPlanilhaDieta(montarExportacaoDieta(historico, consulta, dietaManutencao), cabecalho, null));
+    const wb = await reler(await montarPlanilhaDieta(montarExportacaoDieta(historico, consulta, dietaManutencao), cabecalho, []));
     expect(wb.worksheets.map((a) => a.name)).toEqual(["Dieta"]);
   });
 });
@@ -118,7 +129,7 @@ describe("PDF", () => {
   const textoDoPdf = (doc) => Buffer.from(doc.output("arraybuffer")).toString("latin1");
 
   it("PDF da dieta: orientação na página 1, anexo técnico depois, rodapé com página e LGPD", async () => {
-    const doc = await montarPdfDieta(montarExportacaoDieta(historico, consulta, dietaEmagrecimento), cabecalho, IMAGEM);
+    const doc = await montarPdfDieta(montarExportacaoDieta(historico, consulta, dietaEmagrecimento), cabecalho, [IMAGEM]);
     const texto = textoDoPdf(doc);
 
     expect(doc.getNumberOfPages()).toBe(2);
@@ -130,14 +141,22 @@ describe("PDF", () => {
     expect(texto).toContain("CNPJ 11.222.333/0001-81");
   });
 
-  it("PDF do paciente cabe numa página e traz o tutor", async () => {
-    const doc = await montarPdfAnimal(montarExportacaoAnimal(historico), cabecalho, IMAGEM);
+  it("PDF do paciente traz o tutor e os gráficos do peso e do ECC", async () => {
+    const doc = await montarPdfAnimal(montarExportacaoAnimal(historico), cabecalho, [IMAGEM, IMAGEM]);
     const texto = textoDoPdf(doc);
 
-    expect(doc.getNumberOfPages()).toBe(1);
     expect(texto).toContain("Ficha do animal: Rex Júnior");
     expect(texto).toContain("Maria Fictícia");
     expect(texto).toContain("Evolução do peso nas avaliações");
+    expect(texto).toContain("Evolução do escore de condição corporal");
+  });
+
+  it("PDF do paciente com uma avaliação só cabe numa página, sem gráficos", async () => {
+    const doc = await montarPdfAnimal(montarExportacaoAnimal(historicoUmaAvaliacao), cabecalho, []);
+    const texto = textoDoPdf(doc);
+
+    expect(doc.getNumberOfPages()).toBe(1);
+    expect(texto).not.toContain("Evolução do peso nas avaliações");
   });
 
   it("paraWinAnsi troca os símbolos que a fonte padrão não tem", () => {
