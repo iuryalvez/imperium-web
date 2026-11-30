@@ -75,7 +75,9 @@ namespace backend.Domain.AtendimentoAnimal.Entities
                 switch (this.Especie)
                 {
                     case EspecieAnimal.Cao:
-                        // Deteção de porte: Cães >= 25kg (Grandes/Gigantes) envelhecem mais rápido segundo a AAHA
+                        // Diretrizes da AAHA para cães (Creevy et al., 2019): as fases dependem da expectativa
+                        // de vida, que é menor nos cães de grande porte. O sistema aproxima essa regra com idades
+                        // fixas e um corte de porte: peso de referência a partir de 25 kg.
                         double pesoReferencia = this.PesoMaximo ?? this.PesoIdeal ?? this.Peso ?? 0;
                         bool isGrandePorte = pesoReferencia >= 25.0;
 
@@ -96,12 +98,12 @@ namespace backend.Domain.AtendimentoAnimal.Entities
                         }
 
                     case EspecieAnimal.Gato:
-                        // Diretrizes oficiais AAFP (American Association of Feline Practitioners)
-                        if (idadeAtual < 1) return FaseVidaAnimal.Filhote;       // 0 a 11 meses
+                        // Diretrizes da AAHA e da AAFP para gatos (Quimby et al., 2021): quatro fases, sem
+                        // geriátrico (a diretriz de 2021 reúne sênior e geriátrico a partir dos 11 anos).
+                        if (idadeAtual < 1) return FaseVidaAnimal.Filhote;       // 0 a 11 meses (Kitten)
                         if (idadeAtual <= 6) return FaseVidaAnimal.Jovem;        // 1 a 6 anos (Young Adult)
                         if (idadeAtual <= 10) return FaseVidaAnimal.Adulto;      // 7 a 10 anos (Mature Adult)
-                        if (idadeAtual <= 14) return FaseVidaAnimal.Senior;      // 11 a 14 anos (Senior)
-                        return FaseVidaAnimal.Geriatrico;                        // 15+ anos (Super Senior)
+                        return FaseVidaAnimal.Senior;                            // 11+ anos (Senior)
 
                     default:
                         return FaseVidaAnimal.Desconhecida;

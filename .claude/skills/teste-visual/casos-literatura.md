@@ -4,7 +4,7 @@ Arquivo único dos casos tirados de exemplos resolvidos e de regras numéricas d
 
 Levantamento de 21/11/2026: 21 PDFs locais da monografia (`PFC-2/artigos`, `artigos/novos`, `outros artigos`), tabelas da WSAVA (`imagens/Wsava`) e uma busca dirigida na web. São 192 casos. Hoje: **110 concordantes, 16 divergências mantidas, 14 erros da fonte, 4 trabalhos futuros e 48 não testáveis.** No levantamento eram 101 concordantes, 41 divergentes e 50 não testáveis; as mudanças de cada caso estão na coluna "Observação e histórico" e na seção "Divergências: decisões".
 
-A monografia usa só os casos com fonte no `tese.bib` (155) e guarda essa lista em `PFC-2/.claude/validacao-casos.md`. Ao reclassificar um caso aqui, avise que a monografia pode precisar da mesma mudança.
+A monografia usa só os casos com fonte no `tese.bib` (155) e guarda essa lista em `PFC-2/.claude/validacao-casos.md`. Ao reclassificar um caso aqui, avise que a monografia pode precisar da mesma mudança. Desde 29/11/2026, a monografia usa outros códigos (por tipo de cálculo: EM, MAN, CRE, GES, LAC, EMA, AVA) e outra classificação: só entram na validação os casos que aplicam um método que o sistema implementa (90 concordantes e 4 inconsistências da fonte); as divergências mantidas, os trabalhos futuros e os casos de versões que o sistema não usa estão no Apêndice B. O código antigo de cada caso, que é o usado aqui e nos testes (`CasosLiteraturaTests`, `RacaoLiteraturaTests`), está na última coluna do `validacao-casos.md`.
 
 ## Como usar
 
@@ -215,7 +215,7 @@ A monografia usa só os casos com fonte no `tese.bib` (155) e guarda essa lista 
 | A-FV-01 | FEDIAF p. 54; ABINPET p. 22 | Cão sênior | Acima de 7 anos | 7 anos (pequeno) ou 6 (grande) | DIVERGENTE (mantida) (R) |  | O sistema segue a AAHA. |
 | C-FV-02 | Porsani p. 2 | Fases por porte, com cães gigantes | Quatro portes | Dois portes (AAHA) | DIVERGENTE (mantida) (R) |  |  |
 | C-FV-05 | Silva p. 15 | Boxer de 30 kg com quase 11 anos | Adulto | Geriátrico (AAHA) | DIVERGENTE (mantida) (R) |  |  |
-| C-FV-04 | Michel p. S58 | Gato de 6 anos | Meia-idade (6 a 10 anos) | Jovem (AAFP) | DIVERGENTE (mantida) (R) |  |  |
+| C-FV-04 | Michel p. S58 | Gato de 6 anos | Meia-idade (6 a 10 anos) | Jovem (AAHA/AAFP 2021) | DIVERGENTE (mantida) (R) |  |  |
 | C-AV-01 | Freeman p. 2–3 | Triagem nutricional | Peso, ECC, massa muscular e histórico | Sem massa muscular e histórico alimentar | DIVERGENTE (trabalho futuro) (R) |  | Triagem nutricional completa. |
 | B-ECC-01 | G. e Tudury p. 33 | Peso ideal a partir do excesso de 10% a 20% |  | Função ausente | NÃO TESTÁVEL (R) |  |  |
 | B-ECC-02 | Purina p. 4 e 14–15 | Peso ideal a partir do ECC 7 |  | Função ausente | NÃO TESTÁVEL (R) |  |  |
@@ -272,7 +272,7 @@ As 13 divergências foram decididas com o iury em 22/11/2026. As decisões de c�
 | 7 | K padrão da cadela gestante (A-GES-03) | O perfil passa a preencher K = 130 e p = 0,75 (NRC). Em 25/11/2026: com a diretriz FEDIAF, o perfil próprio preenche 132. | Código |
 | 8 | Crescimento de cães (A-CRE-05/06) | Mantém a equação do NRC; a monografia diz que foi a adotada e cita a da FEDIAF/ABINPET como alternativa. Em 25/11/2026: a equação da FEDIAF entrou pela diretriz (A-CRE-05 concorda); A-CRE-06 (ABINPET) continua divergente. | Documentar |
 | 9 | EM do Atwater na quantidade (A-EM-07) | Mantém a EM do NRC (4 passos) na quantidade; Atwater só na distribuição energética. | Documentar |
-| 10 | Fase da vida (A-FV-01, C-FV-02/04/05) | Mantém AAHA/AAFP e documenta as outras classificações e a ausência do porte gigante. | Documentar |
+| 10 | Fase da vida (A-FV-01, C-FV-02/04/05) | Mantém a AAHA e documenta as outras classificações e a ausência do porte gigante. Em 30/11/2026: os gatos passam às quatro fases da AAHA/AAFP 2021 (Quimby et al.), sem geriátrico; os cães seguem a AAHA 2019 (Creevy et al.) aproximada por idades fixas. | Código |
 | 11 | Lactação fora da faixa (A-LAC-07) | Calcula do mesmo jeito e mostra alerta de que os dados estão fora da faixa da fonte e o valor é estimativa. Em 25/11/2026: m passa a ser limitado a 4 (NRC, 2006, p. 37–38), e o aviso diz que o cálculo usa o valor de 8 filhotes. | Código |
 | 12 | Gato obeso no emagrecimento (A-EMA-02, B-EMA-12) | No emagrecimento do gato, o perfil base sugerido passa a ser o do gato magro/ideal: 100 × (peso alvo)^0,67 × fração. | Código |
 | 13 | Faixas de excesso de peso no enum (C-ECC) | Troca os comentários pelas faixas de Flanagan (2017, 2018): ECC 7 ≈ 20 %, 8 ≈ 30 %, 9 ≥ 40 % acima do ideal, com a citação. Nenhum comportamento muda. | Código (comentário) |
@@ -469,7 +469,7 @@ Quantidade de alimento (g/dia) = necessidade (kcal/dia) ÷ EM (kcal/g).
 - Emagrecimento (Guimarães e Tudury 2006): K × (peso alvo)^p × fração; níveis branda 70% (perda 1%/sem),
   moderada 60% (1,5%/sem), severa 50% (2%/sem); energia fixa até o alvo; plano de 15 semanas;
   projeção do peso composta; perda > 2%/semana é sinalizada como prejudicial.
-- Fase da vida por idade e porte (cão: filhote <1 ano; jovem 1–2; adulto/sênior/geriátrico depende do porte; gato: filhote <1, jovem 1–6, adulto 7–10, sênior 11–14, geriátrico 15+).
+- Fase da vida por idade e porte, pelas diretrizes da AAHA (cão: filhote <1 ano; jovem 1–2; adulto/sênior/geriátrico depende do porte, aproximação do sistema para a AAHA 2019; gato: filhote <1, jovem 1–6, adulto 7–10 e sênior 11+, pela AAHA/AAFP 2021, sem geriátrico desde 30/11/2026).
 - ECC (escala 1 a 9) é registrado na avaliação; não há cálculo automático de peso ideal a partir do ECC.
 
 #### O que o sistema NÃO faz (casos assim são "não testável", mas registre se forem relevantes)
@@ -1400,7 +1400,7 @@ Análise original de cada caso (fonte, página, conta refeita e onde testar). No
 - Tema: Fase da vida
 - Fonte: michel:2011 p.S58
 - Regra: jovem < 6 anos, meia-idade 6–10, idoso > 10.
-- Sistema (AAFP): Filhote < 1; Jovem 1–6; Adulto 7–10; Sênior 11–14; Geriátrico 15+.
+- Sistema (AAHA/AAFP 2021, desde 30/11/2026): Filhote < 1; Jovem 1–6; Adulto 7–10; Sênior 11+. Antes seguia a AAFP/AAHA de 2010, com Sênior 11–14 e Geriátrico 15+.
 - Entrada e esperado: gato de 6 anos → Michel: meia-idade; sistema: **Jovem**. Gato de 11 anos → idoso nos dois (concorda).
 - Situação: **DIVERGENTE** só na fronteira dos 6 anos; os cortes de 10/11 concordam. É uma diferença de taxonomia, não um erro.
 - Onde testar: gato nascido há 6 anos → Ficha → Fase da vida = Jovem.
