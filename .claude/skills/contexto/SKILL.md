@@ -85,7 +85,9 @@ As pastas em `backend/Domain/` são:
 ## Pendências conhecidas
 
 - Testes automatizados: backend em `backend.Tests` (`make test`) e frontend com Jest (`make test-frontend`: `utils/` e os hooks das telas). Veja a skill `testes`.
+
+As pendências abaixo ficam para depois e **não entram na monografia** (decisão do iury, 01/12/2026):
+
 - `GET sistema/usuarios` ainda não segue o contrato de paginação.
 - Há legado fora do padrão: `backend/Services/ValidateService.cs` e `backend/Interfaces/` na raiz, regra de negócio em `UsuarioController` e alguns nomes de arquivo do frontend sem `DaClinica`.
-- O `frontend/src/App.test.js` é o teste padrão do CRA e está quebrado.
 - O frontend ainda usa o Create React App (`react-scripts` 5), que foi descontinuado. Depois da auditoria de 27/11/2026, o `npm audit` mostra 34 alertas (9 baixos, 9 moderados, 16 altos). Quase todos vêm do ferramental de build e teste (webpack-dev-server, Jest, svgo, workbox). Esse ferramental não entra na imagem de produção, que é um nginx com a pasta `build/`. Para zerar a maior parte é preciso trocar o CRA por outro bundler: o escolhido é o Rsbuild (decisão de 27/11/2026, citada como trabalho futuro na monografia), que tem guia de migração do CRA (https://rsbuild.rs/guide/migration/cra). Isso fica como trabalho futuro e precisa de plano próprio: as variáveis `REACT_APP_*` e o `PUBLIC_URL`, a saída em `build/` (`output.distPath.root`), o Jest (manter ou trocar pelo Rstest), o `index.html` e o Dockerfile. Os alertas das ferramentas de teste só somem se os testes também migrarem. Os 3 alertas moderados de execução que restam (react-router 6 e uuid do exceljs) não se aplicam ao Imperium.
