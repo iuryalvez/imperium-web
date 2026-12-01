@@ -32,7 +32,8 @@ namespace backend.Domain.GestaoClinica.Repository
 
         public async Task<GetClinicaDashboardDto?> GetClinicaDashboardAsync(int clinicaId)
         {
-            // Projects the entity directly into the DTO to optimize database counts without fetching related collections
+            // Projeta direto no DTO. As contagens ficam sem teste de nulo nas coleções: com "c.X != null", o EF
+            // junta todas as tabelas com LEFT JOIN, as linhas se multiplicam e a consulta passa do tempo limite.
             return await _context.Clinicas
                 .Where(c => c.Id == clinicaId)
                 .Select(c => new GetClinicaDashboardDto
@@ -55,18 +56,18 @@ namespace backend.Domain.GestaoClinica.Repository
                     Cidade = c.Cidade,
                     Estado = c.Estado,
                     Uf = c.Uf,
-                    TotalUsuarios = c.UsuariosPerfisClinicas != null ? c.UsuariosPerfisClinicas.Count() : 0,
-                    TotalAnimais = c.Animais != null ? c.Animais.Count(a => a.IsAtivo) : 0,
-                    TotalAnimaisInativos = c.Animais != null ? c.Animais.Count(a => !a.IsAtivo) : 0,
-                    TotalTutores = c.Tutores != null ? c.Tutores.Count(t => t.IsAtivo) : 0,
-                    TotalTutoresInativos = c.Tutores != null ? c.Tutores.Count(t => !t.IsAtivo) : 0,
-                    TotalRacas = c.Racas != null ? c.Racas.Count() : 0,
-                    TotalRacoes = c.Racoes != null ? c.Racoes.Count() : 0,
-                    TotalConsultas = c.Consultas != null ? c.Consultas.Count() : 0,
+                    TotalUsuarios = c.UsuariosPerfisClinicas!.Count(),
+                    TotalAnimais = c.Animais!.Count(a => a.IsAtivo),
+                    TotalAnimaisInativos = c.Animais!.Count(a => !a.IsAtivo),
+                    TotalTutores = c.Tutores!.Count(t => t.IsAtivo),
+                    TotalTutoresInativos = c.Tutores!.Count(t => !t.IsAtivo),
+                    TotalRacas = c.Racas!.Count(),
+                    TotalRacoes = c.Racoes!.Count(),
+                    TotalConsultas = c.Consultas!.Count(),
                     // Counts reports by checking if the 1:1 consultation relation exists
-                    TotalAvaliacoes= c.Consultas != null ? c.Consultas.Count(con => con.Avaliacao != null) : 0,
+                    TotalAvaliacoes= c.Consultas!.Count(con => con.Avaliacao != null),
                     // Counts trackings by checking the 1:1 animal relation
-                    TotalAcompanhamentos = c.Animais != null ? c.Animais.Count(a => a.Acompanhamento != null) : 0
+                    TotalAcompanhamentos = c.Animais!.Count(a => a.Acompanhamento != null)
                 })
                 .FirstOrDefaultAsync();
         }
