@@ -76,7 +76,7 @@ const FormCrescimento = ({ form, perfis, loading, especie, diretriz = DIRETRIZ.N
           description={
             isGato
               ? "Manutenção (100 × PC^0,67) × fator da idade: 2,0–2,5 até 4 meses; 1,75–2,0 de 4 a 9 meses; 1,5 de 9 a 12 meses. O sistema preenche o centro da faixa pela idade, e você pode ajustar."
-              : "Das 8 semanas a 1 ano: (254,1 − 135 × r) × PC^0,75, com r = peso atual / peso adulto. O K preenchido é o 254,1; o 135 e a potência 0,75 são fixos na equação."
+              : "Das 8 semanas a 1 ano: (254,1 − 135 × r) × PC^0,75, com r = peso atual / peso adulto. O K preenchido é o 254,1 e o p é a potência 0,75, e você pode ajustar os dois; só o 135 é fixo na equação."
           }
         />
       )}
