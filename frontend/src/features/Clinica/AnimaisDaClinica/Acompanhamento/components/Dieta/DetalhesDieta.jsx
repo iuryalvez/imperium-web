@@ -556,11 +556,6 @@ const DetalhesDieta = ({ dieta, isGato, onRegistrarPeso, onRemoverPeso, onExport
             <Text>
               • <strong>3x ao dia:</strong> {formatadorUmaCasa.format(gramas / 3)}g por refeição
             </Text>
-            {gramas > 150 && (
-              <Text>
-                • <strong>4x ao dia:</strong> {formatadorUmaCasa.format(gramas / 4)}g por refeição
-              </Text>
-            )}
           </div>
         </>
       )}
