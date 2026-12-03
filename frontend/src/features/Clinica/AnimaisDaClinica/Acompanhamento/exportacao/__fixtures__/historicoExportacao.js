@@ -12,7 +12,7 @@ export const dietaEmagrecimento = {
   pesoObjetivo: 24,
   fatorK: 95,
   expoente: 0.75,
-  perfilNutricional: "Cães inativos – Restrição Moderada (60% EM)",
+  perfilNutricional: "Cães inativos – Restrição Moderada (60% NE)",
   diretriz: 1,
   diretrizLabel: "NRC",
   isCustomizado: false,

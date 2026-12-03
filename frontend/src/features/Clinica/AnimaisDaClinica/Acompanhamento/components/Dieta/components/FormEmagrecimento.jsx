@@ -165,9 +165,9 @@ const FormEmagrecimento = ({ form, especie, perfis, loading, niveisRestricao, pe
             {niveisRestricao?.map((nivel) => (
               <Radio key={nivel.value} value={nivel.value}>
                 <div className="inline-flex flex-col">
-                  <span className="font-medium text-gray-800">{nivel.label} ({(nivel.fator * 100).toFixed(0)}% da EM Base)</span>
+                  <span className="font-medium text-gray-800">{nivel.label} ({(nivel.fator * 100).toFixed(0)}% da NE Base)</span>
                   <span className="text-xs text-gray-500">
-                    Estimativa de perda: {(nivel.percentualPerdaSemanal * 100).toFixed(1)}% do peso inicial por semana
+                    Estimativa de perda: {(nivel.percentualPerdaSemanal * 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}% do peso inicial por semana
                   </span>
                 </div>
               </Radio>

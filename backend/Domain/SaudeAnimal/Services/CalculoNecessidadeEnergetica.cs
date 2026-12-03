@@ -568,7 +568,7 @@ namespace backend.Domain.SaudeAnimal.Services
                 double potencia = 0;
                 
                 var restricaoDados = NivelRestricaoDados.Obter(dieta.NivelRestricao.Value);
-                string descricao = $"Emagrecimento ({animal.Especie} - Customizado) – Restrição {dieta.NivelRestricao.Value} ({restricaoDados.fator * 100}% EM)";
+                string descricao = $"Emagrecimento ({animal.Especie} - Customizado) – Restrição {dieta.NivelRestricao.Value} ({restricaoDados.fator * 100}% NE)";
 
                 dieta.IsCustomizado = false;
 
@@ -584,7 +584,7 @@ namespace backend.Domain.SaudeAnimal.Services
                 
                 if (!descricao.Contains("Restrição"))
                 {
-                    descricao += $" – Restrição {dieta.NivelRestricao.Value} ({restricaoDados.fator * 100}% EM)";
+                    descricao += $" – Restrição {dieta.NivelRestricao.Value} ({restricaoDados.fator * 100}% NE)";
                 }
 
                 _logger.LogInformation("Perfil metabólico resolvido para emagrecimento: {Perfil}. Multiplicador final: {Multiplicador}, Potência padrão: {Potencia}.",

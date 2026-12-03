@@ -317,7 +317,7 @@ const DetalhesDieta = ({ dieta, isGato, onRegistrarPeso, onRemoverPeso, onExport
         <Card size="small" className="mb-3 bg-orange-50 border-orange-200" styles={{ body: { padding: 10 } }}>
           <div className="flex flex-col gap-0.5">
             <span className="font-semibold text-orange-800">Plano de Emagrecimento (Duração: 15 semanas)</span>
-            <span className="text-sm text-orange-700">Restrição: <strong>{dieta.nivelRestricaoLabel} ({(dieta.fatorRestricao * 100).toFixed(0)}% da EM Base)</strong></span>
+            <span className="text-sm text-orange-700">Restrição: <strong>{dieta.nivelRestricaoLabel} ({(dieta.fatorRestricao * 100).toFixed(0)}% da NE Base)</strong></span>
             <span className="text-sm text-orange-700">
               Perda estimada: <strong>{formatadorUmaCasa.format(dieta.percentualPerdaSemanal)}% / semana</strong> (≈ {formatadorDuasCasas.format(dieta.perdaSemanalKg)} kg)
             </span>
