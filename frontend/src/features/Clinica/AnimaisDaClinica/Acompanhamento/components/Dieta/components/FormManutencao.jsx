@@ -32,7 +32,7 @@ const FormManutencao = ({ form, especie, perfis, loading, tipoDietaSelecionado, 
           description={
             isGato
               ? "Gatos (Tab. VII-9): castrado e/ou de ambiente interno (75; faixa 52–75) ou ativo (100). Os valores são ponto de partida: ajuste o K pelo peso do animal (p. 54)."
-              : "Cães: por idade (Tab. VII-6, sem considerar a atividade) ou por atividade, raça e condição (Tab. VII-7, alternativa à VII-6). A FEDIAF não diz como combinar as duas: escolha um perfil de uma delas. Os valores são ponto de partida: ajuste o K pelo peso do animal (p. 54). Cães de trenó em frio extremo (860–1240) não têm perfil; digite o K."
+              : "Cães: por idade (Tab. VII-6, sem considerar a atividade) ou por atividade, raça e condição (Tab. VII-7, alternativa à VII-6). A FEDIAF não diz como combinar as duas: escolha um perfil de uma delas. Os valores são ponto de partida: ajuste o K pelo peso do animal (p. 54). Cães de trenó em frio extremo (860–1.240) não têm perfil; digite o K."
           }
         />
       )}

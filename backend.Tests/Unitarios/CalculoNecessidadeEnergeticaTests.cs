@@ -107,6 +107,22 @@ namespace backend.Tests.Unitarios
         }
 
         [Fact]
+        public void CalcularEmagrecimento_Cao_DescricaoDoPerfilFicaNoSingular()
+        {
+            var animal = new Animal { Especie = EspecieAnimal.Cao, Peso = 38 };
+            var dieta = new Dieta
+            {
+                TipoDieta = TipoDieta.Emagrecimento, PerfilMetabolico = PerfilMetabolico.CaoEmEmagrecimento,
+                MultiplicadorEnergetico = 130, Potencia = 0.75, PesoObjetivo = 34, NivelRestricao = NivelRestricao.Moderada,
+            };
+
+            _calculo.CalcularEmagrecimento(animal, dieta);
+
+            Assert.StartsWith("Cão em emagrecimento (NRC, 2006) – Restrição", dieta.PerfilNutricional);
+            Assert.DoesNotContain("Cães em emagrecimento", dieta.PerfilNutricional);
+        }
+
+        [Fact]
         public void CalcularEmagrecimento_Previsoes_TemAMesmaEnergiaEmTodasAsSemanasAteOAlvo()
         {
             var animal = new Animal { Especie = EspecieAnimal.Cao, Peso = 38 };

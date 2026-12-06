@@ -51,8 +51,8 @@ export const perfilPadrao = (perfis, { tipoDieta, especie, diretriz }) =>
       pertenceADiretriz(p, diretriz),
   )?.value;
 
-// Perfil base sugerido no emagrecimento. NRC: Cão Inativo (95) e Gato Magro ou Ideal (100).
-// FEDIAF: os perfis com o mesmo K, Cão com Atividade Baixa (95) e Gato Ativo (100).
+// Perfil base sugerido no emagrecimento. NRC: Cão inativo (95) e Gato doméstico magro ou ideal (100).
+// FEDIAF: os perfis com o mesmo K, Cão com atividade baixa (95) e Gato ativo (100).
 export const PERFIL_SUGERIDO_EMAGRECIMENTO = {
   [DIRETRIZ.NRC]: { [ESPECIE.CAO]: 8, [ESPECIE.GATO]: 2 },
   [DIRETRIZ.FEDIAF]: { [ESPECIE.CAO]: 23, [ESPECIE.GATO]: 31 },

@@ -18,7 +18,7 @@ const perfis = [
   { value: 4, label: "Cão Ativo (130 × PC^0,75)", tiposDieta: [1, 5, 2], k: 130, p: 0.75, especie: 1, diretrizes: NRC },
   { value: 10, label: "Gata em Lactação", tiposDieta: [3], k: 100, p: 0.67, especie: 2, diretrizes: AMBAS },
   { value: 11, label: "Cadela em Lactação", tiposDieta: [3], k: 145, p: 0.75, especie: 1, diretrizes: AMBAS },
-  { value: 12, label: "Cão em Manutenção Customizado", tiposDieta: [1], k: null, p: null, especie: 1, diretrizes: AMBAS },
+  { value: 12, label: "Cão em manutenção customizado", tiposDieta: [1], k: null, p: null, especie: 1, diretrizes: AMBAS },
   { value: 14, label: "Cadela em Gestação (130)", tiposDieta: [4], k: 130, p: 0.75, especie: 1, diretrizes: NRC },
   { value: 15, label: "Gata em Gestação (140)", tiposDieta: [4], k: 140, p: 0.67, especie: 2, diretrizes: AMBAS },
   { value: 21, label: "Cão de 3 a 7 Anos (110)", tiposDieta: [1, 5], k: 110, p: 0.75, especie: 1, diretrizes: FEDIAF },

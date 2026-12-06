@@ -99,7 +99,7 @@ export const montarCabecalho = (identificacao, nomeClinicaReserva, geradoPor, ge
   contato: linhasContatoClinica(identificacao),
   geradoEm,
   geradoPor: geradoPor || "",
-  textoGeracao: `Gerado em ${formatarDataHoraBR(geradoEm)}${geradoPor ? ` por ${geradoPor}` : ""} no Imperium`,
+  textoGeracao: `Gerado em ${formatarDataHoraBR(geradoEm)}${geradoPor ? ` por ${geradoPor}` : ""} no IMPERIUM`,
 });
 
 /** Texto de "sim/não". */

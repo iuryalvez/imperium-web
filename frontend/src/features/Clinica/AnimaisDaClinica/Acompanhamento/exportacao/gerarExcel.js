@@ -123,7 +123,7 @@ const escreverGrafico = (wb, grafico, imagem) => {
 
 const novaPlanilha = (ExcelJS, cabecalho) => {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Imperium";
+  wb.creator = "IMPERIUM";
   wb.created = cabecalho.geradoEm;
   return wb;
 };

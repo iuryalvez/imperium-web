@@ -28,7 +28,7 @@ window.getComputedStyle = () => ({ getPropertyValue: () => "", overflow: "", ove
 const perfis = [
   { value: 4, label: "Cão Ativo (130 × PC^0,75)", tiposDieta: [1, 5], k: 130, p: 0.75, especie: 1 },
   { value: 8, label: "Cão Inativo (95 × PC^0,75)", tiposDieta: [1, 5], k: 95, p: 0.75, especie: 1 },
-  { value: 18, label: "Cão em Emagrecimento", tiposDieta: [5], k: null, p: null, especie: 1, diretrizes: [1, 2] },
+  { value: 18, label: "Cão em emagrecimento", tiposDieta: [5], k: null, p: null, especie: 1, diretrizes: [1, 2] },
   { value: 23, label: "Cão com Atividade Baixa (95 × PC^0,75) – FEDIAF (2025)", tiposDieta: [1, 5], k: 95, p: 0.75, especie: 1, diretrizes: [2] },
   { value: 27, label: "Cão com Tendência à Obesidade (90 × PC^0,75) – FEDIAF (2025)", tiposDieta: [1, 5], k: 90, p: 0.75, especie: 1, diretrizes: [2] },
 ];
@@ -68,7 +68,7 @@ test("editar o K à mão passa o perfil para o genérico da dieta", async () => 
   const campoK = document.querySelector("#multiplicadorEnergetico");
   fireEvent.change(campoK, { target: { value: "110" } });
 
-  await waitFor(() => expect(perfilExibido()).toBe("Cão em Emagrecimento"));
+  await waitFor(() => expect(perfilExibido()).toBe("Cão em emagrecimento"));
 });
 
 const opcoesDoSelect = async (id) => {

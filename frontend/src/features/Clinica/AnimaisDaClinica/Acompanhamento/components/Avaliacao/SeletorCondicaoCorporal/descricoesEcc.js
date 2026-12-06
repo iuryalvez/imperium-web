@@ -37,7 +37,7 @@ export const DESCRICOES_ECC = {
       classe: "Sobrepeso",
       detalhe: "cerca de 20% acima do ideal",
       texto:
-        "Gordura corporal importante. Depósitos de gordura evidente sobre costelas, região lombar e base da cauda. Costelas palpáveis com dificuldade. Cintura e reentrância abdominal pouco perceptíveis ou ausentes.",
+        "Gordura corporal importante. Depósitos de gordura evidentes sobre costelas, região lombar e base da cauda. Costelas palpáveis com dificuldade. Cintura e reentrância abdominal pouco perceptíveis ou ausentes.",
     },
     8: {
       classe: "Obesidade",

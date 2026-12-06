@@ -55,7 +55,7 @@ const FormGestacao = ({ form, especie, perfis, loading, diretriz = DIRETRIZ.NRC 
           description={
             isFediaf
               ? "A FEDIAF (2025, Tab. VII-8b) usa 132 × PC^0,75 nas 4 primeiras semanas e soma 26 × PC nas 5 últimas semanas da gestação. Marque a opção abaixo a partir da 5ª semana; ela também pode ser marcada em outro momento, se você julgar necessário."
-              : "O NRC (2006) sugere que na fase final da gestação, a partir da quarta semana após o acasalamento (> 4 semanas), seja adicionado um fator extra (26 × Peso) à equação base de manutenção escolhida. Você pode marcar a opção abaixo para forçar essa adição em qualquer momento, caso julgue necessário."
+              : "O NRC (2006) sugere que na fase final da gestação, a partir da 5ª semana de gestação (depois das 4 primeiras semanas após o acasalamento), seja adicionado um fator extra (26 × Peso) à equação base de manutenção escolhida. Você pode marcar a opção abaixo para forçar essa adição em qualquer momento, caso julgue necessário."
           }
           type="info"
           showIcon

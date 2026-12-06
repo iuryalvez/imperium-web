@@ -12,7 +12,7 @@ import { DIRETRIZ } from "./perfisMetabolicos";
  *   semanaLactacao, fatorRestricao, diretriz, fatorCrescimento).
  * @param {object} [opcoes]
  * @param {(n: number) => string} [opcoes.formatarNumero] - como escrever K e potência quando são números.
- *   O padrão (`String`) é o que a tela mostra; o PDF passa o formato pt-BR.
+ *   O padrão escreve com vírgula decimal (0.75 → "0,75"), igual à tela; o PDF passa o formato pt-BR.
  * @returns {{ formula: Array<{texto: string, sobrescrito?: boolean}>, nota: Array<{texto: string, negrito?: boolean}> | null }}
  */
 export const montarFormulaDieta = (
@@ -31,7 +31,7 @@ export const montarFormulaDieta = (
     diretriz = DIRETRIZ.NRC,
     fatorCrescimento,
   },
-  { formatarNumero = String } = {}
+  { formatarNumero = (n) => String(n).replace(".", ",") } = {}
 ) => {
   const isFediaf = diretriz === DIRETRIZ.FEDIAF;
   const fmt = (v) => (typeof v === "number" ? formatarNumero(v) : v);

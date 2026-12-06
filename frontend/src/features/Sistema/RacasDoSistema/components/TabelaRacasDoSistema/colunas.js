@@ -1,4 +1,5 @@
 import { Tag } from "antd";
+import { formatarEspecieTexto } from "../../../../../utils/formatters";
 
 const formatarPeso = (min, max) => {
   if (min == null && max == null) return "-";
@@ -24,7 +25,7 @@ const colunas = [
       { text: "Gato", value: 2 },
     ],
     filterMultiple: false,
-    render: (especie) => <Tag color={especie === "Cao" ? "blue" : "green"}>{especie}</Tag>,
+    render: (especie) => <Tag color={especie === "Cao" ? "blue" : "green"}>{formatarEspecieTexto(especie)}</Tag>,
   },
   {
     title: "Peso Fêmea",

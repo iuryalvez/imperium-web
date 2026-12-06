@@ -119,7 +119,7 @@ const ClinicasDoSistema = () => {
       <ModalPadrao
         open={isModalAcessoOpen}
         onCancel={handleCloseModals}
-        title={`Simular Acesso na clínica ${accessingClinica?.nomeClinica ?? ""}`}
+        title={`Simular acesso: ${accessingClinica?.nomeClinica ?? ""}`}
         icon={<DesktopOutlined />}
         tamanho="sm"
         rodape={

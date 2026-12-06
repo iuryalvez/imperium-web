@@ -37,7 +37,7 @@ const ModalDetalhesCalculoRacao = ({ racao }) => {
         <Descriptions.Item label="Espécie">{isCao ? "Cão" : "Gato"}</Descriptions.Item>
         <Descriptions.Item label="Umidade">{format2(umidade)}%</Descriptions.Item>
         <Descriptions.Item label="Proteína Bruta (PB)">{format2(pb)}%</Descriptions.Item>
-        <Descriptions.Item label="Extrato Etéreo (EEA)">{format2(eea)}%</Descriptions.Item>
+        <Descriptions.Item label="Extrato Etéreo (EE)">{format2(eea)}%</Descriptions.Item>
         <Descriptions.Item label="Fibra Bruta (FB)">{format2(fb)}%</Descriptions.Item>
         <Descriptions.Item label="Matéria Mineral (MM)">{format2(mm)}%</Descriptions.Item>
         <Descriptions.Item label="Matéria Seca (MS)">{format2(ms)}%</Descriptions.Item>
@@ -48,7 +48,7 @@ const ModalDetalhesCalculoRacao = ({ racao }) => {
       <Card size="small" style={{ marginBottom: 12 }}>
         <Text strong>1. Extrativos Não Nitrogenados (ENN)</Text>
         <br />
-        <Text type="secondary">Fórmula: 100 - (Umidade + PB + EEA + FB + MM)</Text>
+        <Text type="secondary">Fórmula: 100 - (Umidade + PB + EE + FB + MM)</Text>
         <br />
         <Text>
           100 - ({format2(umidade)} + {format2(pb)} + {format2(eea)} + {format2(fb)} + {format2(mm)}) = <strong>{format2(racao.extrativoNaoNitrogenado)}%</strong>
@@ -58,7 +58,7 @@ const ModalDetalhesCalculoRacao = ({ racao }) => {
       <Card size="small" style={{ marginBottom: 12 }}>
         <Text strong>2. Energia Bruta (EB)</Text>
         <br />
-        <Text type="secondary">Fórmula: (5,7 × g PB) + (9,4 × g EEA) + [4,1 × (g ENN + g FB)]</Text>
+        <Text type="secondary">Fórmula: (5,7 × g PB) + (9,4 × g EE) + [4,1 × (g ENN + g FB)]</Text>
         <br />
         <Text>
           (5,7 × {pbG}) + (9,4 × {eeaG}) + [4,1 × ({ennG} + {fbG})] = <strong>{format2(racao.energiaBruta)} kcal/g</strong>

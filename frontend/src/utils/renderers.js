@@ -2,13 +2,17 @@ import { Tag, Typography } from "antd";
 import { FaCat, FaDog } from 'react-icons/fa';
 
 export const perfisSistema = [
-  { label: "ADMIN", value: "ADMIN", cor: "gold" },
-  { label: "GESTOR", value: "GESTOR", cor: "blue" },
-  { label: "VETERINÁRIO", value: "VETERINARIO", cor: "green" },
-  { label: "SECRETÁRIO", value: "SECRETARIO", cor: "green" },
-  { label: "TÉCNICO", value: "TECNICO", cor: "green" },
-  { label: "INATIVO", value: "INATIVO", cor: "red" },
+  { label: "Admin", value: "ADMIN", cor: "gold" },
+  { label: "Gestor", value: "GESTOR", cor: "blue" },
+  { label: "Veterinário", value: "VETERINARIO", cor: "green" },
+  { label: "Secretário", value: "SECRETARIO", cor: "green" },
+  { label: "Técnico", value: "TECNICO", cor: "green" },
+  { label: "Inativo", value: "INATIVO", cor: "red" },
 ];
+
+/** Rótulo exibido do perfil ("VETERINARIO" -> "Veterinário"); o valor do enum não muda. */
+export const getRotuloDoPerfil = (perfil) =>
+  perfisSistema.find((p) => p.value === `${perfil}`.toUpperCase())?.label ?? perfil;
 
 export const getCorDoPerfil = (perfil) => {
   const encontrado = perfisSistema.find(p => p.value === perfil.toUpperCase());
@@ -28,7 +32,7 @@ export const renderPerfis = (perfis = []) => {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
             {perfis.map(perfil => (
                 <Tag key={perfil} color={getCorDoPerfil(perfil)}>
-                    {perfil.toUpperCase()}
+                    {getRotuloDoPerfil(perfil)}
                 </Tag>
             ))}
         </div>

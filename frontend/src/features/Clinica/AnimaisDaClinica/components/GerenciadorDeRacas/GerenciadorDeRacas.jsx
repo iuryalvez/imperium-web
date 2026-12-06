@@ -23,6 +23,7 @@ import {
 import { useRacasDaClinicaManager } from "./useRacasDaClinicaManager";
 import ModalPadrao from "../../../../../components/modal/ModalPadrao";
 import { usePermissao } from "../../../../../utils/usePermissao";
+import { formatarEspecieTexto } from "../../../../../utils/formatters";
 import FormCadastroRaca from "./FormCadastroRaca";
 import FormEdicaoRaca from "./FormEdicaoRaca";
 
@@ -157,7 +158,7 @@ const GerenciadorDeRacas = () => {
                 description={
                   <Space size={4} wrap style={{ marginTop: 4 }}>
                     <Tag color={raca.especie === "Cao" ? "blue" : "green"}>
-                      {raca.especie}
+                      {formatarEspecieTexto(raca.especie)}
                     </Tag>
                     {!raca.isAtivo && <Tag color="red">Inativa</Tag>}
                     {raca.isOculta && <Tag>Oculta</Tag>}

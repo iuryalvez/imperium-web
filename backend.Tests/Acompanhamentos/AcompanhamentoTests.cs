@@ -390,7 +390,7 @@ namespace backend.Tests.Acompanhamentos
             // 19 perfis do NRC (2006) e genéricos + 15 da FEDIAF (2025)
             Assert.Equal(34, itens.Count);
             var caoAtivo = itens.Single(i => i.GetProperty("value").GetInt32() == (int)PerfilMetabolico.CaoAtivo);
-            Assert.Equal("Cão Ativo ou de Canil - Necessidade média (130 × PC^0,75) – NRC (2006)", caoAtivo.GetProperty("label").GetString());
+            Assert.Equal("Cão ativo ou de canil - necessidade média (130 × PC^0,75) – NRC (2006)", caoAtivo.GetProperty("label").GetString());
             Assert.Equal(130, caoAtivo.GetProperty("k").GetDouble());
             Assert.Equal(0.75, caoAtivo.GetProperty("p").GetDouble());
             Assert.Contains(1, caoAtivo.GetProperty("tiposDieta").EnumerateArray().Select(t => t.GetInt32()));

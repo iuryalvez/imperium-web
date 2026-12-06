@@ -11,7 +11,7 @@ import {
 
 import logo from "../../../assets/logo-unificada.png";
 import { useAuth } from "../../../services/AuthContext";
-import { perfisSistema } from "../../../utils/renderers";
+import { getRotuloDoPerfil } from "../../../utils/renderers";
 import "./AppHeader.css";
 
 const { Header } = Layout;
@@ -19,8 +19,7 @@ const { Header } = Layout;
 // Rótulo legível dos perfis do vínculo (ex.: "Gestor · Veterinário").
 const rotuloPerfis = (perfis = []) =>
   perfis
-    .map((perfil) => perfisSistema.find((p) => p.value === perfil)?.label ?? perfil)
-    .map((label) => label.charAt(0) + label.slice(1).toLowerCase())
+    .map((perfil) => getRotuloDoPerfil(perfil))
     .join(" · ");
 
 /**

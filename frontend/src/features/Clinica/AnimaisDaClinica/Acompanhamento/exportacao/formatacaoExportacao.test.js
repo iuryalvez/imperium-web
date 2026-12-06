@@ -106,12 +106,12 @@ describe("cabeçalho da clínica", () => {
     const cab = montarCabecalho(null, "Clínica do Token", "Iury Teste", new Date(2026, 10, 25, 14, 30));
     expect(cab.nomeClinica).toBe("Clínica do Token");
     expect(cab.contato).toEqual([]);
-    expect(cab.textoGeracao).toBe("Gerado em 25/11/2026 14:30 por Iury Teste no Imperium");
+    expect(cab.textoGeracao).toBe("Gerado em 25/11/2026 14:30 por Iury Teste no IMPERIUM");
   });
 
   it("sem usuário, o texto de geração não tem 'por'", () => {
     expect(montarCabecalho(null, "X", "", new Date(2026, 10, 25, 9, 5)).textoGeracao).toBe(
-      "Gerado em 25/11/2026 09:05 no Imperium"
+      "Gerado em 25/11/2026 09:05 no IMPERIUM"
     );
   });
 });

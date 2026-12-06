@@ -1,4 +1,5 @@
 import React from "react";
+import { formatarPesoKg } from "../../../../../utils/formatters";
 import { Card, Typography, Row, Col, Button, Collapse, Space, Tooltip } from "antd";
 import {
   ManOutlined,
@@ -107,7 +108,7 @@ const FichaGeralAnimal = ({
                   <strong className="text-verde-escuro">Peso Atual:</strong>{" "}
                   <span className="text-gray-900">
                     {data?.pesoAtual
-                      ? `${data.pesoAtual} kg`
+                      ? formatarPesoKg(data.pesoAtual)
                       : "Não avaliado"}
                   </span>
                 </Text>

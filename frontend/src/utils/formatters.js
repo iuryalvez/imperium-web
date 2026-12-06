@@ -75,6 +75,22 @@ export const formatarCEP = (cep) => {
 export const formatarEspecie = (value) => (value === 1 ? 'Cão' : 'Gato');
 
 /**
+ * Rótulo da espécie que vem da API como texto ("Cao" ou "Gato"). Só a exibição leva o til:
+ * o valor gravado continua "Cao".
+ * @param {string} especie
+ * @returns {string}
+ */
+export const formatarEspecieTexto = (especie) => (especie === 'Cao' ? 'Cão' : especie);
+
+/**
+ * Peso em kg com vírgula decimal e duas casas (1.7 -> "1,70 kg"), como nos formulários e no PDF.
+ * @param {number} peso
+ * @returns {string}
+ */
+export const formatarPesoKg = (peso) =>
+    `${Number(peso).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg`;
+
+/**
  * Converte o ID do sexo para o nome correspondente.
  * @param {number} value - 1 para Macho, 2 para Fêmea.
  * @returns {string}

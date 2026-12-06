@@ -91,8 +91,8 @@ const FormularioAvaliacao = ({ data, initialValues, onFinish }) => {
       </li>
       <li>
         <strong>Gestação:</strong> Dieta formulada para suprir a alta demanda
-        energética na fase final da gestação, a partir da quarta semana após o
-        acasalamento (NRC, 2006).
+        energética na fase final da gestação, a partir da 5ª semana (depois das 4
+        primeiras semanas após o acasalamento) (NRC, 2006).
       </li>
       <li>
         <strong>Lactação:</strong> Fase de maior exigência metabólica; visa

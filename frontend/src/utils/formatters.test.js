@@ -8,6 +8,8 @@ import {
   formatarTelefone,
   formatarCEP,
   formatarEspecie,
+  formatarEspecieTexto,
+  formatarPesoKg,
   formatarSexo,
   formatarGrauAtividade,
   formatarIdade,
@@ -78,6 +80,16 @@ describe("enums", () => {
   test("espécie: 1 é Cão e 2 é Gato", () => {
     expect(formatarEspecie(1)).toBe("Cão");
     expect(formatarEspecie(2)).toBe("Gato");
+  });
+
+  test("espécie em texto: só o rótulo ganha o til", () => {
+    expect(formatarEspecieTexto("Cao")).toBe("Cão");
+    expect(formatarEspecieTexto("Gato")).toBe("Gato");
+  });
+
+  test("peso em kg com vírgula e duas casas", () => {
+    expect(formatarPesoKg(1.7)).toBe("1,70 kg");
+    expect(formatarPesoKg(12)).toBe("12,00 kg");
   });
 
   test("sexo: 1 é Macho e 2 é Fêmea", () => {

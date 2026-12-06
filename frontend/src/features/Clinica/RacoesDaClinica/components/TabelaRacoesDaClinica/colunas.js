@@ -1,4 +1,5 @@
 import { Tag } from "antd";
+import { formatarEspecieTexto } from "../../../../../utils/formatters";
 
 const colunas = [
     {
@@ -18,7 +19,7 @@ const colunas = [
       dataIndex: "especie",
       key: "especie",
       render: (especie) => (
-        <Tag color={especie === "Cao" ? "blue" : "green"}>{especie}</Tag>
+        <Tag color={especie === "Cao" ? "blue" : "green"}>{formatarEspecieTexto(especie)}</Tag>
       ),
       // Filtro aplicado no servidor (ver traduzirFiltrosRacao)
       filters: [ { text: "Cão", value: 1 }, { text: "Gato", value: 2 } ],

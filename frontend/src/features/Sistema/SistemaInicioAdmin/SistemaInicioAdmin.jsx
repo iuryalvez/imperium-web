@@ -46,7 +46,7 @@ const SistemaInicio = () => {
     <PaginaPadrao
       preencher={false}
       titulo={`Bem-vindo, ${userName || "Usuário"}!`}
-      descricao="Administração do Imperium: escolha o que deseja gerenciar."
+      descricao="Administração do IMPERIUM: escolha o que deseja gerenciar."
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {ATALHOS.map((atalho) => (
