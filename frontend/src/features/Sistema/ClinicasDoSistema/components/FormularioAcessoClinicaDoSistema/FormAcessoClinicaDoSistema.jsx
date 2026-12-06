@@ -24,7 +24,7 @@ const FormAcessarClinica = ({ clinica, onFinish, onCancel }) => {
     <Form id="form-acesso-clinica" form={form} onFinish={handleSubmit} layout="vertical">
       <Form.Item
         name="perfis"
-        label="Perfis de clínica para simular"
+        label="Entrar como:"
         rules={[{ required: true, message: "Selecione pelo menos um perfil." }]}
       >
         <Checkbox.Group

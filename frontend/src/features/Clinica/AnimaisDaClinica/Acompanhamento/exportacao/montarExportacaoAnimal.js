@@ -24,7 +24,7 @@ export const montarExportacaoAnimal = (historico) => {
     { rotulo: "Nascimento", valor: animal.nascimento, tipo: "data" },
     { rotulo: "Idade", valor: animal.idadeFormatada },
     { rotulo: "Castrado", valor: simNao(animal.isCastrado) },
-    { rotulo: "Fase de vida", valor: animal.faseVidaAtualLabel },
+    { rotulo: "Fase da vida", valor: animal.faseVidaAtualLabel },
     { rotulo: "Peso atual", valor: animal.pesoAtual, tipo: "numero", casas: 2, sufixo: "kg" },
     { rotulo: "ECC atual", valor: animal.condicaoCorporalAtualLabel },
     { rotulo: "Acompanhamento desde", valor: animal.acompanhamento?.dataInicio, tipo: "data" },

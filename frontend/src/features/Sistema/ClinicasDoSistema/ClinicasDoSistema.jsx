@@ -119,14 +119,14 @@ const ClinicasDoSistema = () => {
       <ModalPadrao
         open={isModalAcessoOpen}
         onCancel={handleCloseModals}
-        title={`Simular acesso: ${accessingClinica?.nomeClinica ?? ""}`}
+        title={`${accessingClinica?.nomeClinica ?? ""}`}
         icon={<DesktopOutlined />}
         tamanho="sm"
         rodape={
           <>
             <Button onClick={handleCloseModals}>Cancelar</Button>
             <Button form="form-acesso-clinica" type="primary" htmlType="submit">
-              Acessar {accessingClinica?.nomeClinica}
+              Acessar
             </Button>
           </>
         }
